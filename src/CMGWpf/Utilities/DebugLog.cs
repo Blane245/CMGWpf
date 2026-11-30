@@ -1,11 +1,12 @@
-﻿using System.Diagnostics;
+﻿using CMGWpf.Properties;
+using System.Diagnostics;
 
 namespace CMGWpf.Utilities
 {
     public static class DebugLog
     {
         // Set to true to enable debug output from PlayEngine, false to disable
-        private static readonly bool EnableDebugOutput = false;
+        private static readonly bool EnableDebugOutput = Settings.Default.EnableDebugOutput;
 
         /// <summary>
         /// Conditional debug output - only writes when EnableDebugOutput is true

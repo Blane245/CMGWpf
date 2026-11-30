@@ -1,5 +1,6 @@
 ﻿
 using CMGWpf.Types;
+using CMGWpf.Model;
 using CMGWpf.Utilities;
 using static CMGWpf.Model.Generators.StochasticTypes;
 
@@ -96,6 +97,26 @@ namespace CMGWpf.PlayFunctions.DSP
                 sample[2 * i] *= left;
                 sample[2 * i + 1] *= right;
                 currentInterval += deltaT;
+            }
+        }
+
+        /// <summary>
+        /// Apply pan for algorithmic and chordSequencer generators
+        /// </summary>
+        /// <param name="sample"></param>
+        /// <param name="time"></param>
+        /// <param name="panAlgorithm"></param>
+        public static void Apply(double[] sample, double time, Algorithm panAlgorithm)
+        {
+            double deltaT = 1.0 / PlayTypes.SampleRate;
+            double t1 = time;
+            for (int i = 0; i < sample.Length / 2; i++)
+            {
+                double pan = panAlgorithm.GetCurrentValue(t1, 0);
+                (var left, var right) = PanToLeftRight(pan);
+                sample[2 * i] *= left;
+                sample[2 * i + 1] *= right;
+                t1 += deltaT;
             }
         }
     }

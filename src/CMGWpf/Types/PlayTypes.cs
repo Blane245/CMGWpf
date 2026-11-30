@@ -19,6 +19,15 @@ namespace CMGWpf.Types
         }
 
         /// <summary>
+        /// Represents Generator/Voice combination name.
+        /// </summary>
+        public class SoundFontPresetVoice
+        {
+            public string SoundFontName { get; set; } = "";
+            public string PresetName { get; set; } = "";
+            public string VoiceName { get; set; } = "";
+        }
+        /// <summary>
         /// Represents a point in time associated with a MIDI value.
         /// </summary>
         public record class TimeMidiPoint
@@ -37,8 +46,7 @@ namespace CMGWpf.Types
         public class TimeMidiVoice
         {
             public TimeMidiLine Line { get; set; } = new TimeMidiLine();
-            public string SoundFontName { get; set; } = "";
-            public string PresetName { get; set; } = "";
+            public SoundFontPresetVoice SoundFontPresetVoice { get; set; } = new SoundFontPresetVoice();
         }
         /// <summary>
         /// Contains the instrument name, its sample header, and the merged SoundFont generators that apply to the instrument
@@ -62,8 +70,7 @@ namespace CMGWpf.Types
             public Model.Generators.Generator? Generator { get; set; } = null;
             public double StartTime { get; set; } = 0;
             public double StopTime { get; set; } = 0;
-            public string SoundFontName { get; set; } = "";
-            public string PresetName { get; set; } = "";
+            public SoundFontPresetVoice SoundFontPresetVoice { get; set; } = new SoundFontPresetVoice();
             public double StartPitch { get; set; } = 0;
             public double EndPitch { get; set; } = 0;
             public string Name { get; set; } = "";
@@ -79,20 +86,11 @@ namespace CMGWpf.Types
             public GainEnvelope[] Envelope { get; set; } = [];
         }
         /// <summary>
-        /// Represents Generator/Voice combination name.
-        /// </summary>
-        public class SoundFontPreset
-        {
-            public string SoundFontName { get; set; } = "";
-            public string PresetName { get; set; } = "";
-        }
-        /// <summary>
         /// 
         /// </summary>
         public class VoiceColor
         {
-            public string SoundFontName { get; set; } = "";
-            public string PresetName { get; set; } = "";
+            public SoundFontPresetVoice SoundFontPresetVoice { get; set; } = new SoundFontPresetVoice();
             public Color Color { get; set; } = new Color();
             public Brush ColorBrush => new SolidColorBrush(Color);
         }

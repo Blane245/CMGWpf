@@ -1,10 +1,79 @@
 ﻿using CMGWpf.Model.Generators;
 using System.Diagnostics;
+using System.Windows.Forms;
 
 namespace CMGWpf.Utilities
 {
     public static class StochasticUtilities
     {
+        /// <summary>
+        /// Create a composition for the stochastic generator based on the stochastic music theory of Iannis Xenakis. All that is needed from the generator is the number of time cells, the number of voices, and the average number of events per time interval. In this case, lambda is the average number of voice instances in a time interval. 
+        /// </summary>
+        /// <param name="generator">The stochastic generator to use for creating the composition.</param>
+        /// <returns>A composition generated based on the stochastic music theory of Iannis Xenakis.</returns>
+        //public static Composition BuildComposition2(Stochastic generator)
+        //{
+        //    int nColumns = generator.Ensemble.Voices.Count;
+        //    int nRows = generator.NumberOfTimeCells;
+        //    double lambda = generator.Lambda;
+
+        //    // initialize the composition
+        //    Composition composition = new int[nRows][];
+        //    for (int i = 0; i < nRows; i++)
+        //    {
+        //        composition[i] = new int[nColumns];
+        //    }
+
+        //    // create the distribution for all of the rows. This will be used to distribute the voice events across voices
+        //    (int[] N, _) = BuildCellDistribution(nColumns, lambda);
+        //    // remove the trailing zeros from the distribution. This will be used to distribute the voice events across voices
+        //    int nCounts = N.Length;
+        //    for (int i = nCounts - 1; i >= 0; i--)
+        //    {
+        //        if (N[i] == 0) nCounts--;
+        //        else break;
+        //    }
+        //    N = [.. N.Take(nCounts)];
+        //    DebugLog.Write($"BuildComposition: Cell Frequencies for {nColumns} columns, lambda = {lambda}: {string.Join(", ", N)}");
+
+
+        //    // loop through the rows and assign the voice events to the columns based on the distribution
+        //    for (int iRow = 0; iRow < nRows; iRow++)
+        //    {
+
+        //        // get a randomized list of columns to draw from
+        //        int[] columnUrn = RandomizeIntegers(nColumns, generator.CompositionRn);
+        //        DebugLog.Write($"BuildComposition: Random column list for row {iRow}: {string.Join(", ", columnUrn)}");
+
+        //        // pick a event count for the row randomly from the event distribution.
+        //        int eventCountIndex = RandomInteger(0, N.Length - 1, generator.CompositionRn);
+        //        int eventCount = N[eventCountIndex];
+
+        //        // distribute the event count across the columns in the row. The distribution is based on the Poisson distribution with mean of eventCount
+        //        int assignedColumnCount = 0;
+        //        //(int[] M, _) = BuildCellDistribution(nColumns, (double)eventCount);
+        //        //int mCounts = M.Length;
+        //        //for (int i = mCounts - 1; i >= 0; i--)
+        //        //{
+        //        //    if (M[i] == 0) mCounts--;
+        //        //    else break;
+        //        //}
+        //        //M = [.. M.Take(mCounts)];
+        //        DebugLog.Write($"BuildComposition: Cell Frequencies for row {iRow}, eventCountIndex {eventCountIndex}: {string.Join(", ", M)}");
+        //        // pick an event count from the row distribution and assign the value to the number of columns indicated
+        //        for (int iColumn = 0; iColumn < nColumns && iColumn < ; iColumn++)
+        //        {
+        //            // pick an event count for this column from the row distribution.
+        //            int columnEventCountIndex = RandomInteger(0, M.Length - 1, generator.CompositionRn);
+        //            int columnEventCount = M[columnEventCountIndex];
+        //            // assign the event count to the column in the row.
+        //            composition[iRow][columnUrn[iColumn]] = columnEventCount;
+        //        }
+        //        DebugLog.Write($"BuildComposition: Row {iRow} assigned {eventCount} events to columns: {string.Join(", ", composition[iRow])}");
+
+        //    }
+        //    return composition;
+        //}
         /// <summary>
         /// Create a composition for a stochastic generator based on the stochastic music theory of Iannis Xenakis. All that is needed from the generator is the number of time cells, the number of voices, and the average number of events per time cell. 
         /// </summary>
@@ -17,15 +86,13 @@ namespace CMGWpf.Utilities
             generator.CompositionRn = rN;
             int nColumns = generator.Ensemble.Voices.Count;
             int nRows = generator.NumberOfTimeCells;
+
             double lambda = generator.Lambda;
 
             // develop the distribution of the frequency among the cells (N)
             (int[] N, _) = BuildCellDistribution(nColumns * nRows, lambda);
             DebugLog.Write($"BuildComposition: Cell Frequencies for {nRows * nColumns}, lambda = {lambda}:");
-            foreach (var item in N)
-            {
-                Debug.Write($"{item}, ");
-            }
+            DebugLog.Write($"{string.Join(", ", N)}");
 
             // initialize the composition with -1 counts showing that no cells have been populated yet
             Composition composition = new int[nRows][];
@@ -39,7 +106,8 @@ namespace CMGWpf.Utilities
             }
 
             // construct an array that provides an urn to draw out random row numbers.
-            int[] rowUrn = [];
+            int[] rowUrn = RandomizeIntegers(nRows, rN);
+            DebugLog.Write($"BuildComposition: Row Urn: {string.Join(", ", rowUrn)}");
             int rowPick = 0;
             // loop through the cell distribution table by occurrence (i) to determine the distribution of the cells in each row
             foreach (var (cellCount, i) in N.Select((v, i) => (v, i)))
@@ -50,14 +118,10 @@ namespace CMGWpf.Utilities
                     // get the distribution within a row
                     DebugLog.Write($"BuildComposition: allocating {cellCount}, cells to row with {i} events");
                     (int[] Nc, _) = BuildCellDistribution(cellCount, (double)cellCount / (double)nRows);
-                    DebugLog.Write($"BuildComposition: frequency distribution for cell count, lambda ({cellCount},{(double)cellCount / (double)nRows})"); foreach (var item in Nc) { Debug.Write($"{item},"); }
-                    ;
+                    DebugLog.Write($"BuildComposition: frequency distribution for cell count, lambda ({cellCount},{(double)cellCount / (double)nRows})");
+                    DebugLog.Write($"{string.Join(", ", Nc)}");
 
-                    // get a randomized list of rows to draw row from 
-                    rowUrn = RandomizeIntegers(nRows, rN);
                     rowPick = 0;
-                    DebugLog.Write($"New Row Urn:"); for (int iUrn = 0; iUrn < rowUrn.Length; iUrn++) { Debug.Write($"{rowUrn[iUrn]}, "); }
-                    ; DebugLog.Write("");
                     foreach (var (rowCount, frequency) in Nc.Select((v, i) => (v, i)))
                     {
                         if (frequency == 0) continue;
@@ -185,6 +249,12 @@ namespace CMGWpf.Utilities
                 (result[i], result[j]) = (result[j], result[i]);
             }
             return result;
+        }
+
+        // return a random integer between nLow and nHigh inclusive
+        private static int RandomInteger(int nLow, int nHigh, FastRandom rN)
+        {
+            return (int)Math.Floor(rN.NextDouble() * (nHigh - nLow + 1)) + nLow;
         }
 
     }

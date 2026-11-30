@@ -66,7 +66,6 @@ namespace CMGWpf.PlayFunctions.DSP
                         Music.ArticulationType.staccato => interval * 0.2,
                         _ => interval
                     };
-                    double volumeDb = Music.WeightToVolumeDb[chord.Effort.Weight] + Math.Clamp(parent.Volume + currentValues.Volume, -100, 100);
                     int velocity = chord.Effort.Articulation == Music.ArticulationType.accent ? 127 : 63;
 
                     for (int i = 0; i < chordNotes.Length; i++)
@@ -131,7 +130,6 @@ namespace CMGWpf.PlayFunctions.DSP
                                 Interval = interval,
                                 StartPitch = chordPitches[i],
                                 EndPitch = chordPitches[i],
-                                VolumeDb = volumeDb,
                                 AttackEnabled = true,
                                 LoopEnabled = true,
                                 NoiseEnabled = chordSequencer.NoiseEnabled,
@@ -147,21 +145,26 @@ namespace CMGWpf.PlayFunctions.DSP
                             source.Generator = chordSequencer;
                             source.StartTime = time + startTimes[i];
                             source.StopTime = source.StartTime + (double)instrumentSample.Length / SampleRate;
-                            source.SoundFontName = soundFontName;
-                            source.PresetName = preset.Name;
+                            source.SoundFontPresetVoice = new SoundFontPresetVoice
+                            {
+                                SoundFontName = soundFontName,
+                                PresetName = preset.Name,
+                                VoiceName = "",
+                            };
                             source.Name = voice.InstrumentName;
 
-                            // apply pan, reverb, and merge into audio buffer here
-                            double left = (1 - pan) / 2;
-                            double right = (1 + pan) / 2;
-                            double[] panInstrumentSample = new double[instrumentSample.Length * 2];
-                            for (int j = 0; j < instrumentSample.Length; j++)
+                            // create a stereo version of the instrument sample and apply pan and reverb
+                            double[] stereoSample = new double[instrumentSample.Length * 2];
+                            for (int iSample = 0; iSample < instrumentSample.Length; iSample++)
                             {
-                                panInstrumentSample[j * 2] += instrumentSample[j] * left;
-                                panInstrumentSample[j * 2 + 1] += instrumentSample[j] * right;
+                                stereoSample[2 * iSample] = instrumentSample[iSample];
+                                stereoSample[2 * iSample + 1] = instrumentSample[iSample];
                             }
 
-                            Reverb.Apply(panInstrumentSample, chordSequencer.ReverbDelay, chordSequencer.ReverbDecay, PlayTypes.SampleRate);
+
+                            Intensity.Apply(stereoSample, time - startTime, chordSequencer.VolumeAlgorithm, Music.WeightToVolumeDb[chord.Effort.Weight] + parent.Volume);
+                            Pan.Apply(stereoSample, time - startTime, chordSequencer.PanAlgorithm);
+                            Reverb.Apply(stereoSample, chordSequencer.ReverbDelay, chordSequencer.ReverbDecay, PlayTypes.SampleRate);
 
                             // Update global data - only lock for buffer modification
                             int instrumentStartIndex = (int)((time + startTimes[i]) * PlayTypes.SampleRate) * 2;
@@ -171,7 +174,7 @@ namespace CMGWpf.PlayFunctions.DSP
                             try
                             {
                                 Monitor.Enter(PlayViewModel.Instance.PlayResultsLock, ref lockTaken);
-                                PlayViewModel.Instance.FinalSignal.Add(panInstrumentSample, instrumentStartIndex);
+                                PlayViewModel.Instance.FinalSignal.Add(stereoSample, instrumentStartIndex);
                             }
                             finally
                             {
@@ -189,16 +192,19 @@ namespace CMGWpf.PlayFunctions.DSP
                                     Start = new TimeMidiPoint { Time = time + startTimes[i], Midi = chordPitches[i] },
                                     End = new TimeMidiPoint { Time = instrumentEndTime, Midi = chordPitches[i] }
                                 },
-                                SoundFontName = chordSequencer.SoundFontFileName,
-                                PresetName = chordSequencer.PresetName
+                                SoundFontPresetVoice = new SoundFontPresetVoice
+                                {
+                                    SoundFontName = chordSequencer.SoundFontFileName,
+                                    PresetName = chordSequencer.PresetName,
+                                    VoiceName = ""
+                                }
                             });
                             PlayViewModel.Instance.InstrumentSources.Add(source);
-                            // add the generator name to the list of generator voices for scroll roll display
-                            // ConcurrentBag is thread-safe, no lock needed
-                            PlayViewModel.Instance.SoundFontPresets.Add(new SoundFontPreset()
+                            PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
                             {
                                 SoundFontName = chordSequencer.SoundFontFileName,
-                                PresetName = chordSequencer.PresetName
+                                PresetName = chordSequencer.PresetName,
+                                VoiceName = ""
                             });
                         }
                     }

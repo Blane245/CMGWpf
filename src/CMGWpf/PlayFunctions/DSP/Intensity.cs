@@ -1,7 +1,10 @@
 ﻿
+using CMGWpf.Model;
 using CMGWpf.PlayFunctions.Utilities;
 using CMGWpf.Types;
 using CMGWpf.Utilities;
+using System.Reflection;
+using System.Windows;
 using static CMGWpf.Model.Generators.StochasticTypes;
 
 namespace CMGWpf.PlayFunctions.DSP
@@ -9,7 +12,7 @@ namespace CMGWpf.PlayFunctions.DSP
     public static class Intensity
     {
         /// <summary>
-        /// Applies an intensity transition to a sample based on the provided option and parameters. The function first builds continuous probability arrays to determine the duration of each intensity transition. It then randomly selects an intensity transition from a predefined list and applies it to the sample. If the option is set to persistent, it ensures that the next transition starts where the previous one ended. The gain for each sample is calculated using linear interpolation based on the current duration and the selected intensity transition's profile.
+        /// Applies an intensity transition to a sample based on the provided option and parameters for a stochastic generator. The function first builds continuous probability arrays to determine the duration of each intensity transition. It then randomly selects an intensity transition from a predefined list and applies it to the sample. If the option is set to persistent, it ensures that the next transition starts where the previous one ended. The gain for each sample is calculated using linear interpolation based on the current duration and the selected intensity transition's profile.
         /// </summary>
         /// <param name="sample">The audio sample array to which the intensity transition will be applied.</param>
         /// <param name="option">The intensity transition option, which can be random or persistent.</param>
@@ -87,6 +90,30 @@ namespace CMGWpf.PlayFunctions.DSP
             double end = IntensityProfiles[transition.End].DB;
             double middle = transition.Middle != null ? IntensityProfiles[transition.Middle.Value].DB : (start + end) / 2;
             return (Sf2Units.VolumeDbToGain(start), Sf2Units.VolumeDbToGain(middle), Sf2Units.VolumeDbToGain(end));
+        }
+
+        /// <summary>
+        /// Apply the volume algorithm to a sample for algorithmic and chordSequencer generators
+        /// </summary>
+        /// <param name="sample">the interleaved audio sample array</param>
+        /// <param name="time">the current time since the start of the sample</param>
+        /// <param name="volumeAlgorithm">the algorithm used to return the volume values</param>
+        /// <param name="baseVolumeDb">the base volume in decibels including the track volume and the chord weight</param>
+        public static void Apply(double[] sample, double time, Algorithm volumeAlgorithm, double baseVolumeDb)
+        {
+            // apply the intensity profile to all of the samples
+            double deltaT = 1.0D / PlayTypes.SampleRate;
+            double t1 = time;
+            for (int i = 0; i < sample.Length / 2; i++)
+            {
+                double volumedB = double.Clamp(volumeAlgorithm.GetCurrentValue(t1, 0) + baseVolumeDb, -100, 100);
+                double gain = Sf2Units.VolumeDbToGain(volumedB);
+
+                // update the sample with the new gain
+                sample[2 * i] *= gain;
+                sample[2 * i + 1] *= gain;
+                t1 += deltaT;
+            }
         }
     }
 }

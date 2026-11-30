@@ -429,7 +429,7 @@ namespace CMGWpf.MVVM
                 return null;
 
             const double margin = 10;
-            const double legendWidth = 360;
+            const double legendWidth = 500;
             const double headerHeight = 28;
             const double rowHeight = 24;
             double width = Math.Min(legendWidth, viewportWidth - (margin * 2));
@@ -456,7 +456,9 @@ namespace CMGWpf.MVVM
 
                     DrawLegendText(
                         drawingContext,
-                        $"{voice.SoundFontName} - {voice.PresetName}",
+                        voice.SoundFontPresetVoice.VoiceName != String.Empty? 
+                        $"{voice.SoundFontPresetVoice.SoundFontName} - {voice.SoundFontPresetVoice.PresetName} ({voice.SoundFontPresetVoice.VoiceName})" :
+                        $"{voice.SoundFontPresetVoice.SoundFontName} - {voice.SoundFontPresetVoice.PresetName}",
                         60,
                         y + 3,
                         11,

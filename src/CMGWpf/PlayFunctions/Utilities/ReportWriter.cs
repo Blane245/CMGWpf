@@ -254,6 +254,7 @@ namespace CMGWpf.PlayFunctions.Utilities
                         <th>Microtones?</th>
                         <th>Looping?</th>
                         <th>Attack?</th>
+                        <th>Glissando?</th>
                         <th>Measure Length (beats)</th>
                         <th>Beat Count</th>
                         <th>Beat Offset (beats)</th>
@@ -280,6 +281,7 @@ namespace CMGWpf.PlayFunctions.Utilities
                             <td>{{(algo.Microtones ? "Yes" : "No")}}</td>
                             <td>{{(algo.IsLooping ? "Yes" : "No")}}</td>
                             <td>{{(algo.AttackEnabled ? "Yes" : "No")}}</td>
+                            <td>{{(algo.IsGlissando ? "Yes" : "No")}}</td>
                             <td>{{algo.MeasureLength}}</td>
                             <td>{{algo.BeatCount}}</td>
                             <td>{{algo.OffsetSequence}}</td>
@@ -751,6 +753,8 @@ namespace CMGWpf.PlayFunctions.Utilities
                             <th>Time</th>
                             <th>SoundFont</th>
                             <th>Preset</th>
+                            <th>Preset</th>
+                            <th>Voice</th>
                             <th>Pitch Range</th>
                             <th>Instrument</th>
                             <th>Looping?</th>
@@ -784,6 +788,7 @@ namespace CMGWpf.PlayFunctions.Utilities
                             <th>Time</th>
                             <th>SoundFont</th>
                             <th>Preset</th>
+                            <th>Voice</th>
                             <th>Pitch Range</th>
                             <th>Instrument</th>
                             <th>Looping?</th>
@@ -849,8 +854,9 @@ namespace CMGWpf.PlayFunctions.Utilities
                         <tr>
                             <td>{{source.Generator?.Name ?? "Unknown"}}</td>
                             <td>{{source.StartTime:F2}}s — {{source.StopTime:F2}}s</td>
-                            <td>{{source.SoundFontName}}</td>
-                            <td>{{source.PresetName}}</td>
+                            <td>{{source.SoundFontPresetVoice.SoundFontName}}</td>
+                            <td>{{source.SoundFontPresetVoice.PresetName}}</td>
+                            <td>{{source.SoundFontPresetVoice.VoiceName}}</td>
                             <td>{{pitchRange}}</td>
                             <td>{{source.Name}}</td>
                             <td>{{(source.LoopEnabled ? "Yes" : "No")}}</td>

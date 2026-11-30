@@ -143,18 +143,22 @@ namespace CMGWpf.PlayFunctions
 
         public static double NoteToY(double note) => (MaxNote - note) * PixelsPerNote;
         public static double TimeToX(double seconds) => seconds * PixelsPerSecond;
-        public static ObservableCollection<VoiceColor> DefineVoicePalette(ConcurrentBag<SoundFontPreset> voices)
+        public static ObservableCollection<VoiceColor> DefineVoicePalette(ConcurrentBag<SoundFontPresetVoice> voices)
         {
             // count the unique colors needed for this palette
             ObservableCollection<VoiceColor> voiceColors = [];
             foreach (var voice in voices)
             {
-                VoiceColor? found = Array.Find(voiceColors.ToArray(), ((p) => p.SoundFontName == voice.SoundFontName && p.PresetName == voice.PresetName));
+                VoiceColor? found = Array.Find(voiceColors.ToArray(), ((p) => p.SoundFontPresetVoice.SoundFontName == voice.SoundFontName && p.SoundFontPresetVoice.PresetName == voice.PresetName && p.SoundFontPresetVoice.VoiceName == voice.VoiceName));
                 if (found != null) continue;
                 VoiceColor newOne = new()
                 {
-                    SoundFontName = voice.SoundFontName,
-                    PresetName = voice.PresetName,
+                    SoundFontPresetVoice = new SoundFontPresetVoice
+                    {
+                        SoundFontName = voice.SoundFontName,
+                        PresetName = voice.PresetName,
+                        VoiceName = voice.VoiceName
+                    },
                     Color = Color.FromRgb(0, 0, 0)
                 };
                 voiceColors.Add(newOne);
@@ -196,7 +200,7 @@ namespace CMGWpf.PlayFunctions
         {
             foreach (var _timeMidiVoice in TimeMidiVoices)
             {
-                Color color = voiceColors.FirstOrDefault((p) => p.SoundFontName == _timeMidiVoice.SoundFontName&& p.PresetName == _timeMidiVoice.PresetName)!.Color;
+                Color color = voiceColors.FirstOrDefault((p) => p.SoundFontPresetVoice.SoundFontName == _timeMidiVoice.SoundFontPresetVoice.SoundFontName && p.SoundFontPresetVoice.PresetName == _timeMidiVoice.SoundFontPresetVoice.PresetName && p.SoundFontPresetVoice.VoiceName == _timeMidiVoice.SoundFontPresetVoice.VoiceName)!.Color;
 
                 double x1 = TimeToX(_timeMidiVoice.Line.Start.Time);
                 double y1 = NoteToY(_timeMidiVoice.Line.Start.Midi);

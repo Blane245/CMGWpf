@@ -22,4 +22,11 @@
 	Repaired editing bug in Chord Sequencer
 	Refactored Ensemble Voices
 	Added Soundfont loading error checks
-
+# Version 5.0.3
+	Changed volume and pan algorithms to be applied to the sample at the time of generation rather than at the time of playback in algorithmic and chordsequencer generators. This allows for more accurate volume and pan control when using the chord sequencer generator.
+	Added glissando to algorithmic generator
+	Fixed load XML bug in stochastic class
+	Added soft recovery from bad soundfont file load
+	Adjusted placement of buttons in the stochastic generator edit dialog
+	Changed play dialog voice legend to include voices for stochastic generators
+	Adjusted stochastic composition algorithm

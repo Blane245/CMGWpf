@@ -16,6 +16,7 @@ namespace CMGWpf.Model.Generators
         public Preset? Preset { get; set; } = null;
         public bool Microtones { get; set; } = true;
         public bool IsLooping { get; set; } = true;
+        public bool IsGlissando { get; set; } = false;
         public int MeasureLength { get; set; } = 4;
         public int BeatCount { get; set; } = 4;
         public int OffsetSequence { get; set; } = 0;
@@ -49,6 +50,7 @@ namespace CMGWpf.Model.Generators
                     PresetName == g.PresetName &&
                     Microtones == g.Microtones &&
                     IsLooping == g.IsLooping &&
+                    IsGlissando == g.IsGlissando &&
                     MeasureLength == g.MeasureLength &&
                     BeatCount == g.BeatCount &&
                     OffsetSequence == g.OffsetSequence &&
@@ -191,6 +193,7 @@ namespace CMGWpf.Model.Generators
             generatorElem.SetAttribute("presetName", PresetName);
             generatorElem.SetAttribute("microtones", Microtones.ToString());
             generatorElem.SetAttribute("isLooping", IsLooping.ToString());
+            generatorElem.SetAttribute("isGlissando", IsGlissando.ToString());
             generatorElem.SetAttribute("measureLength", MeasureLength.ToString());
             generatorElem.SetAttribute("beatCount", BeatCount.ToString());
             generatorElem.SetAttribute("offsetSequence", OffsetSequence.ToString());
@@ -250,6 +253,7 @@ namespace CMGWpf.Model.Generators
             }
             Microtones = XMLFunctions.GetAttributeBool(elem, "microtones", true);
             IsLooping = XMLFunctions.GetAttributeBool(elem, "isLooping", true);
+            IsGlissando = XMLFunctions.GetAttributeBool(elem, "isGlissando", false);
             MeasureLength = XMLFunctions.GetAttributeInt(elem, "measureLength", 4);
             BeatCount = XMLFunctions.GetAttributeInt(elem, "beatCount", 4);
             OffsetSequence = XMLFunctions.GetAttributeInt(elem, "offsetSequence", 0);

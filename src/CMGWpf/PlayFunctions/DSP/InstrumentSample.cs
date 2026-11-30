@@ -18,9 +18,6 @@ namespace CMGWpf.PlayFunctions.DSP
         public required double StartPitch { get; init; } = 0;
         public required double EndPitch { get; init; } = 0;
 
-        // Volume
-        public required double VolumeDb { get; init; } = 0;
-
         // Envelope and Loop settings
         public bool AttackEnabled { get; init; } = true;
         public bool LoopEnabled { get; init; } = true;
@@ -58,7 +55,6 @@ namespace CMGWpf.PlayFunctions.DSP
             var duration = parameters.Duration;
             var startPitch = parameters.StartPitch;
             var endPitch = parameters.EndPitch;
-            var volumeDb = parameters.VolumeDb;
             var attackEnabled = parameters.AttackEnabled;
             var loopEnabled = parameters.LoopEnabled;
             var noiseEnabled = parameters.NoiseEnabled;
@@ -72,7 +68,6 @@ namespace CMGWpf.PlayFunctions.DSP
 
             DebugLog.Write($"=== InstrumentSample Parameters ===");
             DebugLog.Write($"Duration: {duration:F3}s, Interval: {interval:F3}s");
-            DebugLog.Write($"Pitch: {startPitch:F2} -> {endPitch:F2}, Volume: {volumeDb:F2}dB");
             DebugLog.Write($"AttackEnabled: {attackEnabled}, LoopEnabled: {loopEnabled}");
             DebugLog.Write($"Noise: Enabled={noiseEnabled}, Freq={noiseFrequency:F2}, Amp={noiseAmplitude:F2}");
             DebugLog.Write($"Tremolo: Speed={tremolo.Speed:F2}, Depth={tremolo.Depth:F2}, Wave={tremolo.WaveForm}");
@@ -134,8 +129,8 @@ namespace CMGWpf.PlayFunctions.DSP
             {
                 DebugLog.Write($"  {gen.Key} = {gen.Value}");
             }
-            DebugLog.Write($"Envelope (tc): Delay={delayTc}, Attack={attackTc}, Hold={holdTc}, Decay={decayTc}, Release={releaseTc}");
-            DebugLog.Write($"Envelope (s): Delay={delaySeconds:F3}, Attack={attackSeconds:F3}, Hold={holdSeconds:F3}, Decay={decaySeconds:F3}, Release={releaseSeconds:F3}");
+            DebugLog.Write($"Envelope (timeCents): Delay={delayTc}, Attack={attackTc}, Hold={holdTc}, Decay={decayTc}, Release={releaseTc}");
+            DebugLog.Write($"Envelope (seconds): Delay={delaySeconds:F3}, Attack={attackSeconds:F3}, Hold={holdSeconds:F3}, Decay={decaySeconds:F3}, Release={releaseSeconds:F3}");
             DebugLog.Write($"Attenuation: {initialAttenuationCb}cB -> {initialAttenuationGain:F3} gain");
             DebugLog.Write($"SustainVolEnv: {sustainVolEnv}cB");
             DebugLog.Write($"Tuning: coarse={coarseTune}, fine={fineTune}, overridingRoot={overridingRootKey}");
@@ -179,7 +174,7 @@ namespace CMGWpf.PlayFunctions.DSP
             // also, if the release is very short, cut it off
             double releaseEnd = (duration == interval) ? noteEnd + releaseSeconds : noteEnd;
 
-            double volumeGain = Sf2Units.VolumeDbToGain(volumeDb);
+            double volumeGain = 1;
             static double Attenuate(double gain, double dB)
             {
                 if (dB <= 0) return gain;
@@ -193,7 +188,6 @@ namespace CMGWpf.PlayFunctions.DSP
             DebugLog.Write($"SustainVolEnv: {sustainVolEnv} cB ({sustainVolEnv / 10.0:F1} dB raw");
             DebugLog.Write($"Cents: Start: {startCents:F2} End: {endCents:F4}");
             DebugLog.Write($"Loop: {loop}, Start: {loopStart} End: {loopEnd}, Sample End: {sampleEnd - sampleStart}");
-            DebugLog.Write($"VolumeDb: {volumeDb:F2}dB -> VolumeGain: {volumeGain:F4}");
             DebugLog.Write($"Initial Attenuation Gain: {initialAttenuationGain:F4}");
             DebugLog.Write($"Peak Gain (vol * initAtten): {volumeGain * initialAttenuationGain:F4}");
             DebugLog.Write($"Sustain Gain: {sustainGain:F4}");
@@ -245,7 +239,7 @@ namespace CMGWpf.PlayFunctions.DSP
             int totalSamples = (int)Math.Ceiling(outputSampleRate * releaseEnd);
             double[] finalSamples = new double[totalSamples]; // Single channel output.
             for (int i = 0; i < finalSamples.Length; i++) finalSamples[i] = 0; // initialize to silence
-            DebugLog.Write($"Total samples={totalSamples}, base resampling ratio={baseRatio}, startcents={startCents}, endcents={endCents}");
+            DebugLog.Write($"Total samples={totalSamples}, base resampling ratio={baseRatio}, startCents={startCents}, endCents={endCents}");
 
             DebugLog.Write($"=== Gain Envelope ({envelope.Length} points) ===");
             for (int idx = 0; idx < envelope.Length; idx++)
@@ -259,8 +253,13 @@ namespace CMGWpf.PlayFunctions.DSP
             source.Generator = null; // deferred to caller
             source.StartTime = 0; // deferred to caller
             source.StopTime = 0; // deferred to caller
-            source.SoundFontName = ""; // deferred to caller
-            source.PresetName = ""; // deferred to caller
+            source.SoundFontPresetVoice = new SoundFontPresetVoice
+            {
+                SoundFontName = "",
+                PresetName = "",
+                VoiceName = ""
+            };
+            source.SoundFontPresetVoice.SoundFontName = "";
             source.Name = ""; // deferred to caller
             source.StartPitch = startPitch;
             source.EndPitch = endPitch;

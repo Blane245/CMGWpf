@@ -37,6 +37,7 @@
             <StackPanel Grid.Column="0" Orientation="Vertical">
                 <Label Content="Composition Parameters" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
+                    <Button Content="ReloadEnsembles" Command="{Binding ReloadEnsembles}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload the list of ensembles after a modification to the database"/>
                     <Label Content="Ensemble:"/>
                     <ComboBox ItemsSource="{Binding Source={x:Static services:GlobalService.Instance}, Path=EnsembleNames}" SelectedValue="{Binding StochasticEnsembleName, Mode=TwoWay}" MinWidth="150" ToolTip="The name of the ensemble"/>
                     <Label Content="{Binding StochasticGenerator.Ensemble.Description}" Width="200"/>
@@ -50,14 +51,6 @@
                     <Button Content="New Seed" Background="Green" Foreground="White" Command="{Binding CompositionSeedCommand}" CommandParameter="{Binding StochasticGenerator}" ToolTip="Click to generate a new random seed"/>
                     <TextBox TextWrapping="NoWrap" Text="{Binding StochasticGenerator.CompositionSeed}" MinWidth="100" ToolTip="See used to generate the composition. Blank will use a new seed each time the composition is generated." />
                 </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Reload, Update, and Build" HorizontalAlignment="Left" FontSize="16" FontWeight="Bold" />
-                <Button Content="ReloadEnsembles" Command="{Binding ReloadEnsembles}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload the list of ensembles after a modification to the database"/>
-                    <Button Content="Reload Voices" Command="{Binding ReloadVoices}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload voices of an ensemble after they have been modified"/>
-                    <Button Content="Update Voices" Command="{Binding UpdateVoices}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload voices of an ensemble after they have been modified"/>
-                    <Button Content="Build Composition" Command="{Binding BuildComposition}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="green" Foreground="White" ToolTip="Build the composition from using the composition parameters "/>
-            </StackPanel>
-                <Border BorderBrush="Black" BorderThickness="1" Margin="5"/>
             </StackPanel>
         </Grid>
         <!-- The dynamics parameters -->
@@ -146,8 +139,12 @@
         </Grid>
         <!-- The Voices data area -->
         <StackPanel Grid.Row="2" Orientation="Vertical">
-                    <Label Content="Voices" HorizontalAlignment="Center" FontSize="16" FontWeight="Bold" />
-                    <!-- the voice data table showing the headers and voice properties -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="Reload Voices" Command="{Binding ReloadVoices}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload voices of an ensemble after they have been modified"/>
+                <Button Content="Update Voices" Command="{Binding UpdateVoices}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="Green" Foreground="White" ToolTip="Reload voices of an ensemble after they have been modified"/>
+                <Label Content="Voices" FontSize="16" FontWeight="Bold" />
+            </StackPanel>
+            <!-- the voice data table showing the headers and voice properties -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="200">
                     <DataGrid ItemsSource="{Binding StochasticGenerator.Ensemble.Voices}" AutoGenerateColumns="False" CanUserAddRows="False" Margin="5">
                         <DataGrid.Columns>
@@ -155,7 +152,7 @@
                             <DataGridTemplateColumn Header="Volume" ToolTipService.ToolTip="The volume of the voice [-10,+10] dB">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                    <Slider  Minimum="-20" Maximum="20" Interval="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }" Width="100"/>
+                                    <Slider  Minimum="-10" Maximum="10" Interval="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }" Width="100"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -209,7 +206,10 @@
         </StackPanel>
         <!-- The Composition displaying only the unmuted voices -->
         <StackPanel Grid.Row="3" Orientation="Vertical">
-            <Label Content="Composition" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="Build Composition" Command="{Binding BuildComposition}" CommandParameter="{Binding StochasticGenerator}" Margin="5" Background="green" Foreground="White" ToolTip="Build the composition from using the composition parameters "/>
+                <Label Content="Composition" FontSize="16" FontWeight="Bold" />
+            </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="250">
             <DataGrid x:Name="CompositionDataGrid" 
                       ItemsSource="{Binding StochasticComposition}" 

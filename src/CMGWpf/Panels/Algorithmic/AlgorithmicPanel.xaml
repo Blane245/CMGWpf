@@ -37,7 +37,9 @@ xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
             <CheckBox Content=""  IsChecked="{Binding AlgorithmicGenerator.AttackEnabled}" ToolTip="Enable or disable attack for the algorithmic generator" />
             <Label Content="Microtones?:"/>
             <CheckBox Content=""  IsChecked="{Binding AlgorithmicGenerator.Microtones}" ToolTip="Enable or disable microtones for the algorithmic generator" />
-            </StackPanel>
+            <Label Content="Glissando?:"/>
+            <CheckBox Content=""  IsChecked="{Binding AlgorithmicGenerator.IsGlissando}" ToolTip="Enable or disable glissando for the algorithmic generator" />
+        </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal">
                 <Label Content="Noise:"/>
                 <Label Content="Seed:"/>

@@ -799,7 +799,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CE48F2FB7EEF4CF2AD0BC2DB4C43E42D"
             {
-            "SourcePath" = "8:..\\src\\CMGWpf\\obj\\Debug\\net10.0-windows\\apphost.exe"
+            "SourcePath" = "8:..\\src\\CMGWpf\\obj\\x64\\Release\\net10.0-windows\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_6018747A5BE840C3A64AA8D30DF05DC4"

@@ -29,9 +29,10 @@
                       AutoGenerateColumns="False"   
                       ItemsSource="{Binding VoiceColors}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="SoundFont" Binding="{Binding SoundFontName}" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Preset" Binding="{Binding PresetName}" IsReadOnly="True"/>
-                    <DataGridTemplateColumn Header="Color" IsReadOnly="True">
+                    <DataGridTextColumn Header="SoundFont" Binding="{Binding SoundFontPresetVoice.SoundFontName}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Preset" Binding="{Binding SoundFontPresetVoice.PresetName}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Voice" Binding="{Binding SoundFontPresetVoice.VoiceName}" IsReadOnly="True"/>
+                <DataGridTemplateColumn Header="Color" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Rectangle Width="60" Height="16" Fill="{Binding ColorBrush}"/>

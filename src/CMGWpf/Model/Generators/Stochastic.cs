@@ -344,6 +344,7 @@ namespace CMGWpf.Model.Generators
             {
                 XmlElement voiceElem = doc.CreateElement("voice");
                 voice.AppendXML(doc, voiceElem);
+                voicesElem.AppendChild(voiceElem);
             }
             elem.SetAttribute("Tc", CompositionDuration.ToString());
             elem.SetAttribute("Nt", NumberOfTimeCells.ToString());

@@ -1,4 +1,5 @@
 ﻿using CMGWpf.Model;
+//using CMGWpf.Model.Database;
 using CMGWpf.Model.Generators;
 using CMGWpf.PlayFunctions.Utilities;
 using CMGWpf.SoundFont_2;
@@ -70,10 +71,11 @@ namespace CMGWpf.PlayFunctions.DSP
                 // add the voice's soundfont and preset to the global presets list 
                 DebugLog.Write($"SourcesFromStochastic: Adding preset {voice.PresetName} from soundfont {voice.SoundFontFileName} to global presets list for voice {voice.Name}...");
                 // ConcurrentBag is thread-safe, no lock needed
-                PlayViewModel.Instance.SoundFontPresets.Add(new SoundFontPreset()
+                PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
                 {
                     SoundFontName = voice.SoundFontFileName,
-                    PresetName = voice.PresetName
+                    PresetName = voice.PresetName,
+                    VoiceName = voice.Name
                 });
 
                 // create a stereo buffer to hold the voice's signal
@@ -235,7 +237,6 @@ namespace CMGWpf.PlayFunctions.DSP
                         Interval = interval,
                         StartPitch = pitch1,
                         EndPitch = pitch2,
-                        VolumeDb = voice.Volume + generator.Parent.Volume,
                         Voice = instrument,
                         SampleRate = PlayTypes.SampleRate,
                         SoundFont = voice.SoundFont!,
@@ -254,8 +255,12 @@ namespace CMGWpf.PlayFunctions.DSP
                     source.Generator = generator;
                     source.StartTime = generator.StartTime + cellTime + t1;
                     source.StopTime = generator.StartTime + cellTime + instrumentEndTime;
-                    source.SoundFontName = voice.SoundFontFileName;
-                    source.PresetName = voice.PresetName;
+                    source.SoundFontPresetVoice = new SoundFontPresetVoice()
+                    {
+                        SoundFontName = voice.SoundFontFileName,
+                        PresetName = voice.PresetName,
+                        VoiceName = voice.Name
+                    };
                     source.Name = instrument.InstrumentName;
 
                     // Use concurrent collections - no lock needed
@@ -267,10 +272,13 @@ namespace CMGWpf.PlayFunctions.DSP
                             Start = new TimeMidiPoint { Time = source.StartTime, Midi = (int)pitch1 },
                             End = new TimeMidiPoint { Time = source.StopTime, Midi = (int)pitch2 }
                         },
-                        SoundFontName = voice.SoundFontFileName,
-                        PresetName = voice.PresetName,
+                        SoundFontPresetVoice = new SoundFontPresetVoice()
+                        {
+                            SoundFontName = voice.SoundFontFileName,
+                            PresetName = voice.PresetName,
+                            VoiceName = voice.Name
+                        }
                     });
-
                     // calculate the start index for the instrument sample in the cloud sample based on the current element start time (t1) and the cloud start time (time)
                     int instrumentStartIndex = (int)(t1 * SampleRate);
                     // add the instrument sample to the single channel voice sample

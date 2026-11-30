@@ -214,7 +214,6 @@ namespace CMGWpf.Dialogs
                     Interval = Interval,
                     StartPitch = StartPitch,
                     EndPitch = EndPitch,
-                    VolumeDb = 0,
                     AttackEnabled = IsAttack,
                     LoopEnabled = IsLooping,
                     NoiseEnabled = NoiseAmplitude > 0 && NoiseFrequency > 0,
