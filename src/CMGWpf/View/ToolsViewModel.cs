@@ -258,20 +258,20 @@ namespace CMGWpf.View
 
         private RelayCommand<StaggerGeneratorsSelection>? _moveStaggerUp;
         public RelayCommand<StaggerGeneratorsSelection> MoveStaggerUp =>
-            _moveStaggerUp ??= new RelayCommand<StaggerGeneratorsSelection>(selection => new ToolsCommands(this, FileViewModel.Instance.File).MoveStaggerUp(selection));
+            _moveStaggerUp ??= new RelayCommand<StaggerGeneratorsSelection>(selection => new Tools(this, FileViewModel.Instance.File).MoveStaggerUp(selection));
         private RelayCommand<StaggerGeneratorsSelection>? _moveStaggerDown;
         public RelayCommand<StaggerGeneratorsSelection> MoveStaggerDown =>
-            _moveStaggerDown ??= new RelayCommand<StaggerGeneratorsSelection>(selection => new ToolsCommands(this, FileViewModel.Instance.File).MoveStaggerDown(selection));
+            _moveStaggerDown ??= new RelayCommand<StaggerGeneratorsSelection>(selection => new Tools(this, FileViewModel.Instance.File).MoveStaggerDown(selection));
         private RelayCommand<object>? _align;
         public RelayCommand<object> Align =>
-            _align ??= new RelayCommand<object>(execute => new ToolsCommands(this, FileViewModel.Instance.File).Align());
+            _align ??= new RelayCommand<object>(execute => new Tools(this, FileViewModel.Instance.File).Align());
 
         private RelayCommand<object>? _setEqual;
         public RelayCommand<object> SetEqual =>
-            _setEqual ??= new RelayCommand<object>(execute => new ToolsCommands(this, FileViewModel.Instance.File).SetEqual());
+            _setEqual ??= new RelayCommand<object>(execute => new Tools(this, FileViewModel.Instance.File).SetEqual());
         private RelayCommand<object>? _stagger;
         public RelayCommand<object> Stagger =>
-            _stagger ??= new RelayCommand<object>(execute => new ToolsCommands(this, FileViewModel.Instance.File).Stagger());
+            _stagger ??= new RelayCommand<object>(execute => new Tools(this, FileViewModel.Instance.File).Stagger());
         #endregion
     }
 }

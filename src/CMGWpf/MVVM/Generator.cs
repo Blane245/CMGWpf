@@ -3,6 +3,7 @@ using CMGWpf.Model;
 using CMGWpf.Model.Generators;
 using CMGWpf.PlayFunctions;
 using CMGWpf.Types;
+using CMGWpf.UndoRedo;
 using CMGWpf.Utilities;
 using CMGWpf.View;
 using System.Windows;
@@ -23,46 +24,10 @@ namespace CMGWpf.MVVM
             if (vm.Messages.Count == 0) // the UI generator is error free, so add it to the parent track
             {
                 // either add the generator or modify an existing generator based on the mode
-                if (vm.Mode == GeneratorEditMode.Modify)
-                {
-                    // find the generator in the parent track and update its properties based on the UI generator
-                    int index = generator.Parent.Generators.FindIndex((Generator g) => g.Name == generator.Name);
-                    if (index < 0) // this should not happen
-                    {
-                        vm.Messages.Add(new Message { Text = $"SYSTEM ERROR: Generator '{generator.Name}' not found in track '{generator.Parent.Name}'.", Error = true });
-                    }
-                    else
-                    {
-                        Generator newGenerator = vm.UIGenerator.Clone(generator.Parent);
-                        newGenerator.Name = vm.NewGeneratorName;
-                        generator.Parent.Generators[index] = newGenerator;
-                        vm.Messages.Add(new Message { Text = $"Generator '{generator.Name}' on track '{generator.Parent.Name}' updated successfully.", Error = false });
-                        vm.IsDirty = true;
-                        ToolsViewModel.Instance?.NotifyGeneratorListChanged();
-                    }
-
-                }
-                else if (vm.Mode == GeneratorEditMode.Add)
-                {
-                    Generator newGenerator = vm.UIGenerator.Clone(generator.Parent);
-                    newGenerator.Name = vm.NewGeneratorName;
-                    //newGenerator.StartTime = vm.NewStartTime;
-                    generator.Parent.Generators.Add(newGenerator);
-                    vm.IsDirty = true;
-                    vm.Messages.Add(new Message { Text = $"Generator '{generator.Name}' on track '{generator.Parent.Name}' added successfully.", Error = false });
-                    ToolsViewModel.Instance?.NotifyGeneratorListChanged();
-                }
-                else // this should not happen
-                {
-                    vm.Messages.Add(new Message { Text = $"SYSTEM ERROR: Invalid generator edit mode '{vm.Mode}'.", Error = true });
-                    return;
-                }
+                UndoRedoManager.ExecuteCommand(new AddModifyGeneratorCommand(new AddModifyGeneratorMemento { GeneratorVM = vm, Mode = vm.Mode, NewGeneratorName = vm.NewGeneratorName, NewGenerator = generator, OldGenerator = vm.Generator }));
                 if (vm.ActiveGeneratorDialog is GeneratorDialog gd) gd.userCancel = false;
                 vm.ActiveGeneratorDialog?.Close();
                 vm.ActiveGeneratorDialog = null;
-                vm.UIGenerator.Name = vm.NewGeneratorName;
-                vm.UpdateGenerator(vm.UIGenerator);
-                vm.NotifyTrackChanged();
             }
 
         }
@@ -79,41 +44,13 @@ namespace CMGWpf.MVVM
             MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete the generator '{generator.Name}'? This action cannot be undone.", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
-                // User confirmed deletion, proceed with deleting the generator from the parent track
-                Track parentTrack = generator.Parent;
-                List<Generator> generators = parentTrack.Generators;
-                List<Generator> newGenerators = [];
-                foreach (Generator theGenerator in generators)
-                {
-                    if (generator.Name != theGenerator.Name)
-                        newGenerators.Add(theGenerator);
-                }
-                parentTrack.Generators = newGenerators;
-                vm.IsDirty = true;
-                vm.NotifyTrackChanged();
-                vm.Status = [new Message { Text = $"Generator '{generator.Name}' deleted from track '{parentTrack.Name}'.", Error = false }];
-                ToolsViewModel.Instance?.NotifyGeneratorListChanged();
+                UndoRedoManager.ExecuteCommand(new DeleteGeneratorCommand(new DeleteGeneratorMemento { GeneratorVM = vm, OldGenerator = generator }));
             }
         }
         public void Mute()
         {
             if (generator == null) return;
-            vm.Status = [];
-            generator.Mute = !generator.Mute;
-
-            // Find and update the generator in the parent track
-            int index = generator.Parent.Generators.FindIndex((Generator g) => g.Name == generator.Name);
-            if (index >= 0)
-            {
-                generator.Parent.Generators[index] = generator;
-                // Update the ViewModel's generator reference
-                vm.UpdateGenerator(generator);
-            }
-
-            vm.IsDirty = true;
-            vm.Status = [new Message { Text = $"Generator '{generator.Name}' is now {((generator.Mute) ? "muted" : "unmuted")}.", Error = false }];
-            vm.NotifyGeneratorChanged();
-            vm.NotifyTrackChanged();
+            UndoRedoManager.ExecuteCommand(new ModifyMuteGeneratorCommand(new ModifyMuteGeneratorMemento { GeneratorVM = vm, Mute = generator.Mute }));
         }
         public void Edit()
         {
@@ -185,17 +122,10 @@ namespace CMGWpf.MVVM
                 return;
             }
 
-            Track sourceTrack = generator.Parent;
             string newGeneratorName = "G" + Uid.Get("generator", FileViewModel.Instance.File.Tracks).ToString();
-
-            // Use TracksViewModel to handle the operation - it will handle status, dialog closing, and refresh
-            TracksViewModel.Instance.MoveOrCopyGenerator(
-                generator,
-                sourceTrack,
-                targetTrack,
-                vm.MoveCopyMode,
-                newGeneratorName
-            );
+            Generator newGenerator = generator.Clone(targetTrack);
+            newGenerator.Name = newGeneratorName;
+            UndoRedoManager.ExecuteCommand(new MoveCopyGeneratorCommand(new MoveCopyGeneratorMemento { GeneratorVM = vm, Mode = vm.MoveCopyMode, OldGenerator = generator, NewGenerator = newGenerator }));
             vm.ActiveGeneratorDialog?.Close();
             vm.ActiveGeneratorDialog = null;
         }

@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
                      xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
             xmlns:local="clr-namespace:CMGWpf.Panels.Tools"
@@ -48,6 +49,8 @@
                 </ListView.View>
             </ListView>
         </StackPanel>
+        <Label Content="Stagger Amount (sec):"/>
+        <xctk:DoubleUpDown Value="{Binding StaggerAmount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-1000" Maximum="1000" Increment="0.1" Width="70" ToolTip="Enter spacing between each start time." Margin="0"/>
         <StackPanel Orientation="Horizontal">
             <Button Width="50" Content="Stagger" Command="{Binding Stagger}" Margin="5"/>
         </StackPanel>

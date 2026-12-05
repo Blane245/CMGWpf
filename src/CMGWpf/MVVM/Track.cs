@@ -1,10 +1,11 @@
 ﻿using CMGWpf.Dialogs;
 using CMGWpf.Dialogs.TrackTools;
-using CMGWpf.Model;
 using CMGWpf.Model.Generators;
 using CMGWpf.Types;
+using CMGWpf.UndoRedo;
 using CMGWpf.View;
 using System.Collections.ObjectModel;
+using System.Runtime.Intrinsics.X86;
 using System.Windows;
 
 namespace CMGWpf.MVVM
@@ -22,17 +23,7 @@ namespace CMGWpf.MVVM
             if (result == MessageBoxResult.Yes)
             {
                 // User confirmed deletion, proceed with deleting the track
-                ObservableCollection<TrackViewModel> newTracks = [];
-                foreach (TrackViewModel trackVM in TracksViewModel.Instance.Tracks)
-                {
-                    if (trackVM.Track != vm.Track)
-                        newTracks.Add(trackVM);
-                }
-                vm.Status = [new Message { Text = $"Deleted track: '{vm.Track.Name}'", Error = false }];
-                TracksViewModel.Instance.Tracks = newTracks;
-                TracksViewModel.Instance.NotifyTracksChanged(newTracks);
-                ToolsViewModel.Instance?.NotifyGeneratorListChanged();
-                vm.IsDirty = true;
+                UndoRedoManager.ExecuteCommand(new DeleteTrackCommand(new DeleteTrackMemento { TrackVM = vm, OldTrack = vm.Track}));
             }
             else
             {
@@ -77,76 +68,31 @@ namespace CMGWpf.MVVM
                     return;
                 }
             }
-            vm.Track.Name = newName;
-            vm.IsDirty = true;
-            vm.Status = [new Message { Text = $"Renamed track: '{oldName}' to '{newName}'", Error = false }];
-            vm.NotifyTrackChanged(vm.Track);
+            UndoRedoManager.ExecuteCommand(new RenameTrackCommand(new RenameTrackMemento { TrackVM = vm, OldTrackName = oldName, NewTrackName = newName }));
             vm.ActiveRenameDialog?.Close();
             vm.ActiveRenameDialog = null;
-            ToolsViewModel.Instance?.NotifyGeneratorListChanged();
         }
         public void Mute()
         {
             if (vm.Track == null) return;
-            vm.Track.Mute = !vm.Track.Mute;
-            vm.IsDirty = true;
-            vm.Status = new ObservableCollection<Message> { new Message { Text = $"Track '{vm.Track.Name}' is now {(vm.Track.Mute ? "muted" : "unmuted")}.", Error = false } };
-            vm.NotifyTrackChanged(vm.Track);
+            UndoRedoManager.ExecuteCommand(new ModifyTrackMuteCommand(new TrackMuteMemento { TrackVM = vm, Mute = vm.Track.Mute }));
         }
         public void Solo()
         {
             if (vm.Track == null) return;
-            vm.Track.Solo = !vm.Track.Solo;
-            vm.IsDirty = true;
-            vm.Status = new ObservableCollection<Message> { new Message { Text = $"Track '{vm.Track.Name}' is now {(vm.Track.Solo ? "soloed" : "unsoloed")}.", Error = false } };
-            vm.NotifyTrackChanged(vm.Track);
+            UndoRedoManager.ExecuteCommand(new ModifyTrackSoloCommand(new TrackSoloMemento { TrackVM = vm, Solo = vm.Track.Solo }));
         }
         public void MoveUp()
         {
             if (vm.Track == null) return;
-            int index = -1;
-            var tracks = TracksViewModel.Instance.Tracks;
-            for (int i = 0; i < tracks.Count; i++)
-            {
-                if (tracks[i].Track == vm.Track)
-                {
-                    index = i;
-                    break;
-                }
-            }
-            if (index > 0)
-            {
-                ObservableCollection<TrackViewModel> newTracks = new(tracks);
-                (newTracks[index], newTracks[index - 1]) = (newTracks[index - 1], newTracks[index]);
-                TracksViewModel.Instance.Tracks = newTracks;
-                TracksViewModel.Instance.NotifyTracksChanged(newTracks);
-                vm.IsDirty = true;
-                vm.Status = new ObservableCollection<Message> { new Message { Text = $"Moved track '{vm.Track.Name}' up.", Error = false } };
-            }
+            UndoRedoManager.ExecuteCommand(new MoveTrackUpCommand(new TrackMoveMemento { TrackVM = vm }));
         }
         public void MoveDown()
         {
             if (vm.Track == null) return;
-            int index = -1;
-            var tracks = TracksViewModel.Instance.Tracks;
-            for (int i = 0; i < tracks.Count; i++)
-            {
-                if (tracks[i].Track == vm.Track)
-                {
-                    index = i;
-                    break;
-                }
-            }
-            if (index < tracks.Count - 1 && index >= 0)
-            {
-                ObservableCollection<TrackViewModel> newTracks = new(tracks);
-                (newTracks[index], newTracks[index + 1]) = (newTracks[index + 1], newTracks[index]);
-                TracksViewModel.Instance.Tracks = newTracks;
-                TracksViewModel.Instance.NotifyTracksChanged(newTracks);
-                vm.IsDirty = true;
-                vm.Status = new ObservableCollection<Message> { new Message { Text = $"Moved track '{vm.Track.Name}' down.", Error = false } };
-            }
+            UndoRedoManager.ExecuteCommand(new MoveTrackDownCommand(new TrackMoveMemento { TrackVM = vm }));
         }
+        // the execution of adding a generator is located in the GeneratorViewModel along side modify generator
         public void AddGenerator(GENERATORTYPE type)
         {
             if (vm.Track == null) return;
@@ -216,15 +162,7 @@ namespace CMGWpf.MVVM
                 _ = MessageBox.Show($"The shift amount will move the start time of at least one generator, '{g.Name}', before zero.", "Track Shift Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            Track newTrack = vm.Track.Clone();
-            foreach (var generator in newTrack.Generators)
-            {
-                generator.StartTime += vm.ShiftAmount;
-                generator.StopTime += vm.ShiftAmount;
-            }
-            vm.NotifyTrackChanged(newTrack);
-            vm.IsDirty = true;
-            vm.Status = [new Message { Text = $"Generators for track '{vm.Track.Name} shifted by {vm.ShiftAmount} seconds", Error = false }];
+            UndoRedoManager.ExecuteCommand(new ShiftTrackCommand(new TrackShiftMemento { TrackVM = vm, ShiftAmount = vm.ShiftAmount }));
             vm.ActiveShiftDialog?.Close();
             vm.ActiveShiftDialog = null;
         }
@@ -246,31 +184,7 @@ namespace CMGWpf.MVVM
             MessageBoxResult response = MessageBox.Show($"Press OK to confirm duplication of track '{vm.Track.Name}' or Cancel to abort duplication.", "Track Duplication", MessageBoxButton.OKCancel);
             if (response == MessageBoxResult.Cancel) return;
 
-            // Create new file first
-            CMGFile newFile = FileViewModel.Instance.File.Clone();
-
-            // Clone the track - this already clones all generators with the correct parent reference
-            Track newTrack = vm.Track.Clone();
-            int uid = Utilities.Uid.Get("Track", newFile.Tracks);
-            newTrack.Name = "T" + uid.ToString();
-
-            // ADD the track to the file BEFORE renaming generators
-            // so Uid.Get can see all generators when generating unique names
-            newFile.Tracks.Add(newTrack);
-
-            // NOW rename generators to have unique names (Uid.Get can see them in newFile.Tracks)
-            foreach (var g in newTrack.Generators)
-            {
-                int gUid = Utilities.Uid.Get("Generator", newFile.Tracks);
-                g.Name = "G" + gUid.ToString();
-            }
-            vm.IsDirty = true;
-
-            // Set the new file - this automatically triggers TracksViewModel to refresh
-            FileViewModel.Instance.File = newFile;
-
-            Services.GlobalService.Instance.StatusMessages = [new Message() { Text = $"Track '{vm.Track.Name}' duplicated to Track '{newTrack.Name}'.", Error = false }];
-            ToolsViewModel.Instance?.NotifyGeneratorListChanged();
+            UndoRedoManager.ExecuteCommand(new DuplicateTrackCommand(new TrackDuplicateMemento { TrackVM = vm, NewTrack = vm.Track }));
         }
         public void Volume()
         {
@@ -291,10 +205,7 @@ namespace CMGWpf.MVVM
         public void VolumeOK()
         {
             if (vm.Track == null) return;
-            vm.Track.Volume = vm.NewVolume;
-            vm.IsDirty = true;
-            vm.Status = [new Message { Text = $"Volume for track '{vm.Track.Name} set to {vm.Track.Volume}dB", Error = false }];
-            vm.NotifyTrackChanged(vm.Track);
+            UndoRedoManager.ExecuteCommand(new AdjustTrackVolumeCommand(new TrackVolumeMemento { TrackVM = vm, OldVolume = vm.Track.Volume, NewVolume = vm.NewVolume }));
             vm.ActiveVolumeDialog?.Close();
             vm.ActiveVolumeDialog = null;
         }

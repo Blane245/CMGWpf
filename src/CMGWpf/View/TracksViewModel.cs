@@ -106,41 +106,6 @@ namespace CMGWpf.View
             CachedTracks = null;
             OnPropertyChanged(nameof(Tracks));
         }
-
-        /// <summary>
-        /// Moves or copies a generator from one track to another
-        /// </summary>
-        public void MoveOrCopyGenerator(Generator generator, Track sourceTrack, Track targetTrack, MoveCopyMode mode, string newGeneratorName)
-        {
-            if (mode == MoveCopyMode.Copy)
-            {
-                // Create a copy of the generator and add it to the target track
-                Generator copiedGenerator = generator.Clone(targetTrack);
-                copiedGenerator.Name = newGeneratorName;
-                targetTrack.Generators.Add(copiedGenerator);
-                Status = [new Message { Text = $"Generator '{generator.Name}' copied to track '{targetTrack.Name}' as '{newGeneratorName}'.", Error = false }];
-            }
-            else if (mode == MoveCopyMode.Move)
-            {
-                // Remove the generator from the source track
-                sourceTrack.Generators.RemoveAll((Generator g) => g.Name == generator.Name);
-                // Update the parent reference and add to target track
-                generator.Parent = targetTrack;
-                targetTrack.Generators.Add(generator);
-                Status = [new Message { Text = $"Generator '{generator.Name}' moved from track '{sourceTrack.Name}' to track '{targetTrack.Name}'.", Error = false }];
-            }
-            else
-            {
-                Status = [new Message { Text = $"SYSTEM ERROR: Invalid move/copy mode '{mode}'.", Error = true }];
-                return;
-            }
-
-            // Mark as dirty
-            IsDirty = true;
-            // Refresh all track view models to reflect the changes
-            RefreshAllTracks();
-            ToolsViewModel.Instance?.NotifyGeneratorListChanged();
-        }
         #endregion
     }
 }

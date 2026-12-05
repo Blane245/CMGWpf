@@ -44,7 +44,7 @@ namespace CMGWpf.Properties {
 
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("5.0.3")]
+        [global::System.Configuration.DefaultSettingValueAttribute("5.0.4")]
         public string Version
         {
             get

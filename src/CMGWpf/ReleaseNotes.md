@@ -30,3 +30,8 @@
 	Adjusted placement of buttons in the stochastic generator edit dialog
 	Changed play dialog voice legend to include voices for stochastic generators
 	Adjusted stochastic composition algorithm
+	Added duplicate option to chord sequence editor
+	Changed voice legend to use soundfont/preset
+	Chord sequencer generator highlighting poor. Changed HSL mapping when selected.
+# Version 5.0.4
+	Added undo/redo to all CMG file editing dialogs

@@ -7,6 +7,7 @@ using CMGWpf.MVVM;
 using CMGWpf.Services;
 using CMGWpf.SoundFont_2;
 using CMGWpf.Types;
+using CMGWpf.UndoRedo;
 using CMGWpf.Utilities;
 using NAudio.SoundFont;
 using System.Collections.ObjectModel;
@@ -275,7 +276,15 @@ namespace CMGWpf.View
                 }
             }
         }
-        public ObservableCollection<Message> Status { set { FileViewModel.Instance.Messages = value; } }
+        public ObservableCollection<Message> Status
+        {
+            get => GlobalService.Instance.StatusMessages;
+            set
+            {
+                GlobalService.Instance.StatusMessages = value;
+                OnPropertyChanged();
+            }
+        }
 
         private object? generatorPanel;
         public object? GeneratorPanel
@@ -461,10 +470,7 @@ namespace CMGWpf.View
                 {
                     newStartTime = Math.Round(newStartTime / GlobalService.Instance.SnapIncrement) * GlobalService.Instance.SnapIncrement;
                 }
-                NewStartTime = newStartTime;
-                double delta = Generator.StopTime - Generator.StartTime;
-                Generator.StartTime = newStartTime;
-                Generator.StopTime = newStartTime + delta; // maintain duration
+                UndoRedoManager.ExecuteCommand(new MoveGeneratorStartTimeCommand(new MoveGeneratorStartTimeMemento { GeneratorVM = this, Generator = Generator, OldStartTime = Generator.StartTime, NewStartTime = newStartTime}));
             }
         }
 
@@ -480,7 +486,7 @@ namespace CMGWpf.View
                 {
                     newEndTime = Math.Round(newEndTime / GlobalService.Instance.SnapIncrement) * GlobalService.Instance.SnapIncrement;
                 }
-                Generator.StopTime = newEndTime;
+                UndoRedoManager.ExecuteCommand(new MoveGeneratorStopTimeCommand(new MoveGeneratorStopTimeMemento { GeneratorVM = this, Generator = Generator, OldStopTime = Generator.StopTime, NewStopTime = newEndTime }));
             }
         }
 
@@ -554,7 +560,7 @@ namespace CMGWpf.View
             VerticalOffset = newPosition;
 
             // Also update the underlying generator position for when drag completes
-            Generator.Position = (int)Math.Round(newPosition);
+            UndoRedoManager.ExecuteCommand(new MoveGeneratorPositionCommand(new MoveGeneratorPositionMemento { GeneratorVM = this, Generator = Generator, OldPosition = Generator.Position, NewPosition = (int)Math.Round(newPosition) }));
 
             // DO NOT call NotifyTrackChanged() here - it destroys and recreates the Border!
             // NotifyTrackChanged() is called in MouseLeftButtonUp when drag is complete
