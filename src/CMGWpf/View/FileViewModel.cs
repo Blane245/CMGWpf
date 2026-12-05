@@ -1,6 +1,7 @@
 ﻿
 using CMGWpf.Model;
 using CMGWpf.MVVM;
+using CMGWpf.UndoRedo;
 using CMGWpf.Properties;
 using CMGWpf.Services;
 using CMGWpf.Types;
@@ -120,6 +121,48 @@ namespace CMGWpf.View
             set { messages = value; OnPropertyChanged(); }
         }
 
+        #region Undo/Redo Properties
+        private string undoHeader = "Undo";
+        public string UndoHeader
+        {
+            get { return undoHeader; }
+            set { undoHeader = value; OnPropertyChanged(); }
+        }
+
+        private string redoHeader = "Redo";
+        public string RedoHeader
+        {
+            get { return redoHeader; }
+            set { redoHeader = value; OnPropertyChanged(); }
+        }
+
+        private bool canUndoMenuItem = false;
+        public bool CanUndoMenuItem
+        {
+            get { return canUndoMenuItem; }
+            set { canUndoMenuItem = value; OnPropertyChanged(); }
+        }
+
+        private bool canRedoMenuItem = false;
+        public bool CanRedoMenuItem
+        {
+            get { return canRedoMenuItem; }
+            set { canRedoMenuItem = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>
+        /// Updates the Undo/Redo menu items based on the current state of the undo/redo stacks.
+        /// This method is called by the UndoRedoManager after each undo/redo operation.
+        /// </summary>
+        public void UpdateUndoRedoMenuItems()
+        {
+            UndoHeader = UndoRedoManager.GetUndoDescription();
+            CanUndoMenuItem = UndoRedoManager.CanUndo();
+            RedoHeader = UndoRedoManager.GetRedoDescription();
+            CanRedoMenuItem = UndoRedoManager.CanRedo();
+        }
+        #endregion
+
         #region File Menu Commands
 
         private RelayCommand<object>? _fileNewCommand;
@@ -171,6 +214,10 @@ namespace CMGWpf.View
         private RelayCommand<object>? _addTrackCommand;
         public RelayCommand<object> AddTrackCommand =>
             _addTrackCommand ??= new RelayCommand<object>(execute => new FileCommands(this, File).AddTrack());
+        public RelayCommand<object> UndoCommand =>
+            new RelayCommand<object>(execute => new FileCommands(this, File).UnDo(), canExecute => UndoRedoManager.CanUndo());
+        public RelayCommand<object> RedoCommand =>
+            new RelayCommand<object>(execute => new FileCommands(this, File).ReDo(), canExecute => UndoRedoManager.CanRedo());   
         private RelayCommand<object>? _playCommand;
         public RelayCommand<object> PlayCommand =>
             _playCommand ??= new RelayCommand<object>(execute => new FileCommands(this, File).Play(null));

@@ -1,6 +1,7 @@
 ﻿using CMGWpf.Helpers;
 using CMGWpf.Model;
 using CMGWpf.Model.Generators;
+using CMGWpf.UndoRedo;
 using CMGWpf.View;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -8,7 +9,7 @@ using static CMGWpf.View.ToolsViewModel;
 
 namespace CMGWpf.MVVM
 {
-    public class ToolsCommands(ToolsViewModel vm, CMGFile file)
+    public class Tools(ToolsViewModel vm, CMGFile file)
     {
         private readonly ToolsViewModel vm = vm;
         private readonly CMGFile file = file;
@@ -155,23 +156,15 @@ namespace CMGWpf.MVVM
             string option = vm.AlignTimeOption;
             (var primaryTrack, var primaryGenerator) = Locate(primaryName);
             if (primaryTrack == null || primaryGenerator == null) { PopError(primaryName); return; }
-            double duration = primaryGenerator.StopTime - primaryGenerator.StartTime;
+            // get the list of secondary generators from their names
+            List<Generator> secondaryGenerators = [];
             foreach (var secondaryName in secondaryNames)
             {
                 (var secondaryTrack, var secondaryGenerator) = Locate(secondaryName);
                 if (secondaryTrack == null || secondaryGenerator == null) { PopError(secondaryName); return; }
-                if (option == "Start Time")
-                {
-                    secondaryGenerator.StopTime = secondaryGenerator.StartTime + duration;
-                } else 
-                {
-                    secondaryGenerator.StartTime = secondaryGenerator.StopTime - duration;
-                }
+                secondaryGenerators.Add(secondaryGenerator);
             }
-            // signal that the tracks have changed
-            FileViewModel.Instance.NotifyTracksChanged(file.Tracks);
-            Messages.Add(vm.Messages, $"Set {secondaryNames.Count} generators to have the generator {vm.PrimaryGeneratorName} duration {duration} leaving {option} fixed.", false);
-            FileViewModel.Instance.IsDirty = true;
+            UndoRedoManager.ExecuteCommand(new SetDurationsEqualCommand(new SetDurationsEqualMemento { PrimaryGenerator = primaryGenerator, SecondaryGenerators = secondaryGenerators, Option = option }));
         }
         // given a primary generator and a list of secondary generators stagger there start time by the amount specified in stagger amount
         public void Stagger()
@@ -200,22 +193,16 @@ namespace CMGWpf.MVVM
             double staggerAmount = vm.StaggerAmount;
             (var primaryTrack, var primaryGenerator) = Locate(primaryName);
             if (primaryTrack == null || primaryGenerator == null) { PopError(primaryName); return; }
-            double staggerSum = 0;
 
-            // stagger the selected generators based on the primary generators start time maintain the secondary generator duration
+            // get the list of secondary generators from their names
+            List<Generator> secondaryGenerators = [];
             foreach (var secondaryName in secondaryNames)
             {
                 (var secondaryTrack, var secondaryGenerator) = Locate(secondaryName);
                 if (secondaryTrack == null || secondaryGenerator == null) { PopError(secondaryName); return; }
-                staggerSum += staggerAmount;
-                double duration = secondaryGenerator.StopTime - secondaryGenerator.StartTime;
-                secondaryGenerator.StartTime = primaryGenerator.StartTime + staggerSum;
-                secondaryGenerator.StopTime = secondaryGenerator.StartTime + duration;
+                secondaryGenerators.Add(secondaryGenerator);
             }
-            // signal that the secondary tracks have changed
-            FileViewModel.Instance.NotifyTracksChanged(file.Tracks);
-            Messages.Add(vm.Messages, $"Staggered {secondaryNames.Count} generators from generator {vm.PrimaryGeneratorName} by {staggerAmount} seconds.", false);
-            FileViewModel.Instance.IsDirty = true;
+            UndoRedoManager.ExecuteCommand(new StaggerStartTimeCommand(new StaggerStartTimeMemento { PrimaryGenerator = primaryGenerator, SecondaryGenerators = secondaryGenerators, StaggerAmount = staggerAmount }));
         }
         // given a primary generator, list of secondary generators, and a align time option, align the secondary generators with the primary one
         public void Align()
@@ -235,6 +222,7 @@ namespace CMGWpf.MVVM
             {
                 Messages.Add(vm.Messages, $"No secondary generators have need selected", true);
             }
+
             ObservableCollection<TrackGeneratorName> secondaryNames = ExtractNames(vm.SecondaryGeneratorNames);
             if (IsPrimaryinSecondaryList(primaryName, secondaryNames))
             {
@@ -259,25 +247,15 @@ namespace CMGWpf.MVVM
                     }
                 }
             }
+            // get the list of secondary generators from their names
+            List<Generator> secondaryGenerators = [];
             foreach (var secondaryName in secondaryNames)
             {
                 (var secondaryTrack, var secondaryGenerator) = Locate(secondaryName);
                 if (secondaryTrack == null || secondaryGenerator == null) { PopError(secondaryName); return; }
-                double duration = secondaryGenerator.StopTime - secondaryGenerator.StartTime;
-                if (option == "Start Time")
-                {
-                    secondaryGenerator.StartTime = primaryGenerator.StartTime;
-                    secondaryGenerator.StopTime = secondaryGenerator.StartTime + duration;
-
-                } else
-                {
-                    secondaryGenerator.StopTime = primaryGenerator.StopTime;
-                    secondaryGenerator.StartTime = secondaryGenerator.StopTime - duration;
-                }
+                secondaryGenerators.Add(secondaryGenerator);
             }
-            // signal that the secondary tracks have changed
-            Messages.Add(vm.Messages, $"Aligned {secondaryNames.Count} generators to {vm.PrimaryGeneratorName} by {option}.", false);
-            FileViewModel.Instance.IsDirty = true;
+            UndoRedoManager.ExecuteCommand(new AlignStartOrStopTimeCommand(new AlignStartOrStopTimeMemento { PrimaryGenerator = primaryGenerator, SecondaryGenerators = secondaryGenerators, Option = option }));
         }
     }
 }

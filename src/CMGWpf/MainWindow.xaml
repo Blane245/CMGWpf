@@ -46,6 +46,8 @@
         <KeyBinding Key="T" Modifiers="Ctrl" Command="{Binding Source={x:Static viewmodel:FileViewModel.Instance}, Path=AddTrackCommand}"/>
         <KeyBinding Key="C" Modifiers="Ctrl+Shift" Command="{Binding Source={x:Static viewmodel:FileViewModel.Instance}, Path=EditCommentCommand}"/>
         <KeyBinding Key="P" Modifiers="Ctrl" Command="{Binding Source={x:Static services:GlobalService.Instance}, Path=EditPreferencesCommand}"/>
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}"/>
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}"/>
 
         <!-- Tools Menu Shortcuts -->
         <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding Source={x:Static viewmodel:ToolsViewModel.Instance}, Path=GeneratorAndCalculatorToolsCommand}"/>

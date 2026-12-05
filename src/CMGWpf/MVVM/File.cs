@@ -1,13 +1,16 @@
 ﻿using CMGWpf.Dialogs;
+using CMGWpf.Layout;
 using CMGWpf.Model;
-using CMGWpf.Types;
+using CMGWpf.Model.Generators;
 using CMGWpf.Services;
+using CMGWpf.Types;
+using CMGWpf.UndoRedo;
 using CMGWpf.Utilities;
 using CMGWpf.View;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.Windows;
-using CMGWpf.Model.Generators;
+using System.Windows.Controls;
 
 namespace CMGWpf.MVVM
 {
@@ -46,6 +49,7 @@ namespace CMGWpf.MVVM
             vm.IsDirty = false;
             vm.FileName = string.Empty;
             ToolsViewModel.Instance?.NotifyGeneratorListChanged();
+            UndoRedoManager.ClearHistory();
             vm.StatusMessages = [new Message { Text = "New File created.", Error = false }];
         }
         public void Save()
@@ -56,6 +60,7 @@ namespace CMGWpf.MVVM
                 file.TimeLine = TimeLineViewModel.Instance.TimeLine;
                 _ = FileHandlers.Write(file, vm.FileName);
                 vm.IsDirty = false;
+                UndoRedoManager.ClearHistory();
                 vm.StatusMessages = [new Message { Text = $"File {vm.FileName} saved.", Error = false }];
                 vm.AddRecentFile(vm.FileName);
             }
@@ -94,6 +99,7 @@ namespace CMGWpf.MVVM
                 if (writeStatus == string.Empty)
                 {
                     vm.IsDirty = false;
+                    UndoRedoManager.ClearHistory();
                     vm.StatusMessages = [new Message { Text = $"New File {newFileName} created.", Error = false }];
                     vm.FileName = newFileName;
                     vm.AddRecentFile(newFileName);
@@ -151,9 +157,10 @@ namespace CMGWpf.MVVM
                 }
 
                 file = new();
-                var (status, loadedFile) = await FileHandlers.Read(fileName);
+                (string status, CMGFile loadedFile) = await FileHandlers.Read(fileName);
                 file = loadedFile;
                 vm.IsDirty = false;
+                UndoRedoManager.ClearHistory();
                 if (status == string.Empty) vm.StatusMessages = [new Message { Text = $"File {fileName} opened.", Error = false }];
                 else 
                 {
@@ -203,6 +210,7 @@ namespace CMGWpf.MVVM
             if (status == string.Empty)
             {
                 vm.IsDirty = false;
+                UndoRedoManager.ClearHistory();
                 vm.StatusMessages = [new Message { Text = $"File {fileName} opened.", Error = false }];
                 vm.FileName = fileName;
                 vm.File = file;
@@ -250,9 +258,8 @@ namespace CMGWpf.MVVM
         {
             if (vm.NewComment != vm.File.Comment)
             {
-                vm.File.Comment = vm.NewComment;
-                vm.IsDirty = true;
-                vm.StatusMessages = [new Message { Text = "Comment has changed.", Error = false }];
+                UndoRedoManager.ExecuteCommand(new ModifyFileCommentCommand(new CommentMemento { OldComment = vm.File.Comment, NewComment = vm.NewComment }));
+                
             }
             else
             {
@@ -275,13 +282,21 @@ namespace CMGWpf.MVVM
         public void AddTrack()
         {
             DebugLog.Write("Add Track command being executed.");
-            int uid = Uid.Get("Track", vm.File.Tracks);
-            Track newTrack = new(uid);
-            List<Track> newTracks = [.. vm.File.Tracks];
-            newTracks.Add(newTrack);
-            vm.NotifyTracksChanged(newTracks);
-            vm.StatusMessages = [new Message { Text = $"new Track named T{uid} added.", Error = false }];
-            vm.IsDirty = true;
+            UndoRedoManager.ExecuteCommand(new AddTrackCommand(new AddTrackMemento {}));
+        }
+        public void UnDo()
+        {
+            DebugLog.Write("Undo command being executed.");
+            vm.StatusMessages = [new Message { Text = $"{UndoRedoManager.GetUndoDescription()}.", Error = false }];
+            UndoRedoManager.Undo();
+            vm.UpdateUndoRedoMenuItems();
+        }
+        public void ReDo()
+        {
+            DebugLog.Write("Redo command being executed.");
+            vm.StatusMessages = [new Message { Text = $"{UndoRedoManager.GetRedoDescription()}.", Error = false }];
+            UndoRedoManager.Redo();
+            vm.UpdateUndoRedoMenuItems();
         }
         public void Play(Generator? generator)
         {

@@ -41,6 +41,8 @@
                 <MenuItem Header="_Add Track" Command="{Binding AddTrackCommand}" InputGestureText="Ctrl+T" ToolTip="Add a new track to the CMG file."/>
                 <MenuItem Header="_Comment..." Command="{Binding EditCommentCommand}" ToolTip="Edit a CMG file comment." InputGestureText="Ctrl+Shift+C"/>
                 <MenuItem Header="_Preferences..." Command="{Binding Source={x:Static services:GlobalService.Instance}, Path=EditPreferencesCommand}" ToolTip="Edit CMG preferences." InputGestureText="Ctrl+P"/>
+                <MenuItem Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndoMenuItem}" InputGestureText="Ctrl+Z" ToolTip="Undo the last action."/>
+                <MenuItem Header="{Binding RedoHeader}" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedoMenuItem}" InputGestureText="Ctrl+Y" ToolTip="Redo the last undone action."/>
             </MenuItem>
             <MenuItem Header="_Tools" ToolTip="Access CMG tools.">
                 <MenuItem Header="Ensemble Voice Editor" Command="{Binding Source={x:Static viewmodel:ToolsViewModel.Instance}, Path=EnsembleVoiceEditorCommand}"

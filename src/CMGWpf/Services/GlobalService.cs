@@ -2,6 +2,7 @@ using CMGWpf.Dialogs;
 using CMGWpf.Helpers;
 using CMGWpf.Properties;
 using CMGWpf.Types;
+using CMGWpf.UndoRedo;
 using CMGWpf.Utilities;
 using CMGWpf.View;
 using System.Collections.ObjectModel;
@@ -39,7 +40,7 @@ namespace CMGWpf.Services
             get { return soundFontFileLocation; }
             set
             {
-                ObservableCollection<string> list = SoundFontUtilities.List(soundFontFileLocation);
+                ObservableCollection<string> list = SoundFontUtilities.List(value);
                 if (list.Count > 0)
                 {
                     soundFontFileLocation = value;
@@ -50,7 +51,7 @@ namespace CMGWpf.Services
                 }
                 else
                 {
-                    _ = MessageBox.Show($"There Are No Soundfont Files at Location '{value}'", "Soundfont Load Error", MessageBoxButton.OK);
+                    _ = MessageBox.Show($"There Are No SoundFont Files at Location '{value}'", "SoundFont Load Error", MessageBoxButton.OK);
                 }
             }
         }
@@ -117,12 +118,17 @@ namespace CMGWpf.Services
             _editPreferencesOkCommand ??= new RelayCommand<Window>(window =>
             {
                 DebugLog.Write("EditPreferencesOK command being executed.");
-                // move all of the preferences properties to the settings
-                Settings.Default.CMGIsSnap = IsSnap ? "true" : "false";
-                Settings.Default.CMGRecordFormat = RecordFormat;
-                Settings.Default.CMGSnapIncrement = SnapIncrement.ToString();
-                Settings.Default.CMGSoundFontLocation = SoundFontFileLocation;
-                StatusMessages = [new Message() { Text = "Preferences Updated", Error = false }];
+                UndoRedoManager.ExecuteCommand (new ModifyPreferencesCommand(new PreferencesMemento
+                {
+                    OldIsSnap = Settings.Default.CMGIsSnap == "true",
+                    OldRecordFormat = Settings.Default.CMGRecordFormat,
+                    OldSnapIncrement = double.Parse(Settings.Default.CMGSnapIncrement),
+                    OldSoundFontFileLocation = Settings.Default.CMGSoundFontLocation,
+                    NewIsSnap = isSnap,
+                    NewRecordFormat = RecordFormat,
+                    NewSnapIncrement = SnapIncrement,
+                    NewSoundFontFileLocation = SoundFontFileLocation
+                }));
                 window.Close();
             });
         #endregion

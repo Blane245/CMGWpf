@@ -26,7 +26,7 @@ namespace CMGWpf.View
         public Track Track
         {
             get => track;
-            set { track = value; OnPropertyChanged(nameof(Track)); }
+            set { track = value; OnPropertyChanged(); }
         }
 
         // Expose generators as GeneratorViewModels for the TrackDisplay
