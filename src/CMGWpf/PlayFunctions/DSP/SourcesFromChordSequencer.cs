@@ -174,7 +174,9 @@ namespace CMGWpf.PlayFunctions.DSP
                             try
                             {
                                 Monitor.Enter(PlayViewModel.Instance.PlayResultsLock, ref lockTaken);
-                                PlayViewModel.Instance.FinalSignal.Add(stereoSample, instrumentStartIndex);
+                                if (!PlayViewModel.Instance.TrackSignals.ContainsKey(parent.Name))
+                                    PlayViewModel.Instance.TrackSignals.Add(parent.Name, new AudioBufferWrapper(new double[0]));
+                                PlayViewModel.Instance.TrackSignals[parent.Name].Add(stereoSample, instrumentStartIndex);
                             }
                             finally
                             {
@@ -187,6 +189,7 @@ namespace CMGWpf.PlayFunctions.DSP
                             // Use concurrent collections - no lock needed
                             PlayViewModel.Instance.TimeMidiVoices.Add(new TimeMidiVoice
                             {
+                                IsActive = true,
                                 Line = new TimeMidiLine
                                 {
                                     Start = new TimeMidiPoint { Time = time + startTimes[i], Midi = chordPitches[i] },
@@ -197,15 +200,16 @@ namespace CMGWpf.PlayFunctions.DSP
                                     SoundFontName = chordSequencer.SoundFontFileName,
                                     PresetName = chordSequencer.PresetName,
                                     VoiceName = ""
-                                }
+                                },
+                                TrackName = parent.Name
                             });
                             PlayViewModel.Instance.InstrumentSources.Add(source);
-                            PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
-                            {
-                                SoundFontName = chordSequencer.SoundFontFileName,
-                                PresetName = chordSequencer.PresetName,
-                                VoiceName = ""
-                            });
+                            //PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
+                            //{
+                            //    SoundFontName = chordSequencer.SoundFontFileName,
+                            //    PresetName = chordSequencer.PresetName,
+                            //    VoiceName = ""
+                            //});
                         }
                     }
                     time += interval;

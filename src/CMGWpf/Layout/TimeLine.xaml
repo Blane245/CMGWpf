@@ -20,40 +20,40 @@
         <Border Grid.Column="0" BorderThickness="1" BorderBrush="Black">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Button 
-            Height="30"
-            Width="30"
-            Margin="5,0,0,0"
+            Height="20"
+            Width="20"
+            Margin="1,0,0,0"
             Foreground="Blue"
             Command="{Binding ZoomInCommand}"
             >
-                <materialIcons:MaterialIcon Kind="Plus" Width="20" Height="20"/>
+                <materialIcons:MaterialIcon Kind="Plus" Width="15" Height="15"/>
             </Button>
             <Button 
-            Height="30"
-            Width="30"
-            Margin="5,0,0,0"
+            Height="20"
+            Width="20"
+            Margin="1,0,0,0"
             Foreground="Blue"
             Command="{Binding ZoomOutCommand}"
             >
-                <materialIcons:MaterialIcon Kind="Minus" Width="20" Height="20"/>
+                <materialIcons:MaterialIcon Kind="Minus" Width="15" Height="15"/>
             </Button>
             <Button 
-            Height="30"
-            Width="30"
-            Margin="5,0,0,0"
+            Height="20"
+            Width="20"
+            Margin="1,0,0,0"
             Foreground="Blue"
             Command="{Binding PanLeftCommand}"
             >
-                <materialIcons:MaterialIcon Kind="ArrowLeft" Width="20" Height="20"/>
+                <materialIcons:MaterialIcon Kind="ArrowLeft" Width="15" Height="15"/>
             </Button>
             <Button 
-            Height="30"
-            Width="30"
-            Margin="5,0,0,0"
+            Height="20"
+            Width="20"
+            Margin="1,0,0,0"
             Foreground="Blue"
             Command="{Binding PanRightCommand}"
             >
-                <materialIcons:MaterialIcon Kind="ArrowRight" Width="20" Height="20"/>
+                <materialIcons:MaterialIcon Kind="ArrowRight" Width="15" Height="15"/>
             </Button>
         </StackPanel>
         </Border>

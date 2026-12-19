@@ -75,6 +75,10 @@
                               ToolTip="Generate an HTML report of the CMG file contents."
                               InputGestureText="Ctrl+Shift+R"
                               />
+                <MenuItem Header="_Audio Analytics..." Command="{Binding AnalyticsCommand}"
+                              ToolTip="Display Track and Composition Analytics"
+                              InputGestureText="Ctrl+Shift+A"
+                              />
             </MenuItem>
             <MenuItem Header="Help">
                 <MenuItem Header="About CMG" Command="{Binding AboutCommand}"

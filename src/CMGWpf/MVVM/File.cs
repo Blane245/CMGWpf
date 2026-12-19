@@ -306,6 +306,10 @@ namespace CMGWpf.MVVM
         {
             PlayFunctions.PlayEngine.StartUp(generator, false, false);
         }
+        public void Analytics()
+        {
+            PlayFunctions.AnalyticsEngine.StartUp();
+        }
         public void About(object? param)
         {
             DebugLog.Write("About command being executed.");

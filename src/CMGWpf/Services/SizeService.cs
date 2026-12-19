@@ -31,9 +31,13 @@ namespace CMGWpf.Services
                 bodyHeight = WindowHeight - ChromeHeight - TimeLineHeight - FooterHeight;
                 // Use the work area height so UI doesn't overlap the taskbar when windows are maximized
                 playHeight = WindowHeight - ChromeHeight - PlayHeaderHeight;
+                compositionAnalyticsHeight = 100; // Default value, can be adjusted based on user settings or other logic
+                OnPropertyChanged(nameof(CompositionAnalyticsHeight));
+                trackAnalyticsHeight = 100;
                 OnPropertyChanged(nameof(BodyHeight));
                 OnPropertyChanged(nameof(DialogHeight));
                 OnPropertyChanged(nameof(PlayHeight));
+                OnPropertyChanged(nameof(TrackAnalyticsHeight));
             }
         }
 
@@ -45,31 +49,27 @@ namespace CMGWpf.Services
             // Initialize calculated values
             displayWidth = windowWidth - ControlWidth;
             bodyHeight = windowHeight - ChromeHeight - TimeLineHeight - FooterHeight;
+            compositionAnalyticsHeight = 100;
+            trackAnalyticsHeight = SystemParameters.WorkArea.Height - ChromeHeight - TimeLineHeight;
             // Use work area height so play area doesn't extend under the taskbar
             playHeight = SystemParameters.WorkArea.Height - ChromeHeight - PlayHeaderHeight;
         }
-        public double ControlWidth { get; } = 200;
+        public double ControlWidth { get; } = 100;
         public double ChromeHeight { get; } = 40; // Custom window chrome height
         public double TimeLineHeight { get; } = 40;
         public double PlayHeaderHeight { get; } = 52;
         public double FooterHeight { get; } = 100;
         public double TrackHeight { get; } = 100;
-
         private double displayWidth = 0;
         public double DisplayWidth { get => displayWidth; }
         private double bodyHeight = 0;
         public double BodyHeight { get => bodyHeight; }
         private double playHeight = 0;
-
-        /// <summary>
-        /// Gets the available height for the play area (work area minus chrome and header).
-        /// Uses SystemParameters.WorkArea to avoid overlapping the taskbar when maximized.
-        /// </summary>
         public double PlayHeight { get => playHeight; }
-
-        /// <summary>
-        /// Gets the available height for dialog content (WindowHeight - ChromeHeight)
-        /// </summary>
+        private double compositionAnalyticsHeight = 0;
+        public double CompositionAnalyticsHeight { get => compositionAnalyticsHeight; }
+        private double trackAnalyticsHeight = 0;
+        public double TrackAnalyticsHeight { get => trackAnalyticsHeight; }
         public double DialogHeight => WindowHeight - ChromeHeight;
     }
 }

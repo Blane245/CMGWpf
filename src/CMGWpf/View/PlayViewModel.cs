@@ -32,14 +32,16 @@ namespace CMGWpf.View
         public ObservableCollection<Generator> PlayGenerators { get => playGenerators; set { playGenerators = value; OnPropertyChanged(); } }
         private AudioBufferWrapper finalSignal = new AudioBufferWrapper([]);
         public AudioBufferWrapper FinalSignal { get { return finalSignal; } set { finalSignal = value; OnPropertyChanged(); } }
+        private Dictionary<string, AudioBufferWrapper> trackSignals = [];
+        public Dictionary<string, AudioBufferWrapper> TrackSignals { get { return trackSignals; } set { trackSignals = value; OnPropertyChanged(); } }
 
         // Use concurrent collections for lock-free parallel access during generator processing
         private ConcurrentBag<TimeMidiVoice> timeMidiVoices = [];
         public ConcurrentBag<TimeMidiVoice> TimeMidiVoices { get { return timeMidiVoices; } set { timeMidiVoices = value; OnPropertyChanged(); } }
         private ConcurrentBag<InstrumentSource> instrumentSources = [];
         public ConcurrentBag<InstrumentSource> InstrumentSources { get { return instrumentSources; } set { instrumentSources = value; OnPropertyChanged(); } }
-        private ConcurrentBag<SoundFontPresetVoice> soundFontPresetVoices = [];
-        public ConcurrentBag<SoundFontPresetVoice> SoundFontPresetVoices { get { return soundFontPresetVoices; } set { soundFontPresetVoices = value; OnPropertyChanged(); } }
+        //private ConcurrentBag<SoundFontPresetVoice> soundFontPresetVoices = [];
+        //public ConcurrentBag<SoundFontPresetVoice> SoundFontPresetVoices { get { return soundFontPresetVoices; } set { soundFontPresetVoices = value; OnPropertyChanged(); } }
         // lock used to synchronize changes to the final stereo buffer as the stereo buffer is built asynchronously by multiple threads.
         private object _playResultsLock = new();
         public object PlayResultsLock { get { return _playResultsLock; } set { _playResultsLock = value; OnPropertyChanged(); } }
@@ -358,6 +360,5 @@ namespace CMGWpf.View
         public RelayCommand<object> ShowVoicesInVideoCommand =>
             _showVoicesInVideoCommand ??= new RelayCommand<object>(execute => { ShowVoicesInVideo = !ShowVoicesInVideo; OnPropertyChanged(nameof(ShowVoicesInVideo)); });
         #endregion
-
     }
 }

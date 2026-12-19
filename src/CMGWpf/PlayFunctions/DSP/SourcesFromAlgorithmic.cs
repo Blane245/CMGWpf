@@ -4,6 +4,7 @@ using CMGWpf.PlayFunctions.Utilities;
 using CMGWpf.Types;
 using CMGWpf.Utilities;
 using CMGWpf.View;
+using System.Diagnostics;
 using static CMGWpf.Types.DBTypes;
 using static CMGWpf.Types.PlayTypes;
 
@@ -100,12 +101,8 @@ namespace CMGWpf.PlayFunctions.DSP
                                 VoiceName = "",
                             };      
                             source.Name = voice.InstrumentName;
-                            // apply pan and merge into audio buffer here
-                            double left = (1 - currentValues.Pan) / 2;
-                            double right = (1 + currentValues.Pan) / 2;
                             int instrumentStartIndex = (int)(time * PlayTypes.SampleRate) * 2; // in stereo buffer pointer space
-                                                                                               // first create the stereo pan version of the instrument samples
-                                                                                               // create a stereo version of the instrument sample and apply pan and reverb
+                            // first create the stereo version of the instrument samples
                             double[] stereoSample = new double[instrumentSample.Length * 2];
                             for (int iSample = 0; iSample < instrumentSample.Length; iSample++)
                             {
@@ -118,14 +115,14 @@ namespace CMGWpf.PlayFunctions.DSP
                             Pan.Apply(stereoSample, time - startTime, algorithmic.PanAlgorithm);
                             Reverb.Apply(stereoSample, algorithmic.ReverbDelay, algorithmic.ReverbDecay, PlayTypes.SampleRate);
 
-                            // Update global data - only lock for buffer modification, use concurrent collections for the rest
-
                             // Lock only for the audio buffer (needs synchronization for resize)
                             bool lockTaken = false;
                             try
                             {
                                 Monitor.Enter(PlayViewModel.Instance.PlayResultsLock, ref lockTaken);
-                                PlayViewModel.Instance.FinalSignal.Add(stereoSample, instrumentStartIndex);
+                                if (!PlayViewModel.Instance.TrackSignals.ContainsKey(parent.Name))
+                                    PlayViewModel.Instance.TrackSignals.Add(parent.Name, new AudioBufferWrapper(new double[1]));
+                                PlayViewModel.Instance.TrackSignals[parent.Name].Add(stereoSample, instrumentStartIndex);
                             }
                             finally
                             {
@@ -139,13 +136,15 @@ namespace CMGWpf.PlayFunctions.DSP
                             double instrumentEndTime = source.StopTime;
                             PlayViewModel.Instance.TimeMidiVoices.Add(new TimeMidiVoice
                             {
+                                IsActive = true,
                                 Line = new TimeMidiLine { Start = new TimeMidiPoint { Time = time, Midi = note }, End = new TimeMidiPoint { Time = instrumentEndTime, Midi = nextNote } },
                                 SoundFontPresetVoice = new SoundFontPresetVoice
                                 {
                                     SoundFontName = algorithmic.SoundFontFileName,
                                     PresetName = algorithmic.PresetName,
                                     VoiceName = "",
-                                }
+                                },
+                                TrackName = parent.Name
                             });
                             PlayViewModel.Instance.InstrumentSources.Add(source);
                         }
@@ -229,7 +228,9 @@ namespace CMGWpf.PlayFunctions.DSP
                             try
                             {
                                 Monitor.Enter(PlayViewModel.Instance.PlayResultsLock, ref lockTaken);
-                                PlayViewModel.Instance.FinalSignal.Add(stereoSample, instrumentStartIndex);
+                                if (!PlayViewModel.Instance.TrackSignals.ContainsKey(parent.Name))
+                                    PlayViewModel.Instance.TrackSignals.Add(parent.Name, new AudioBufferWrapper(new double[0]));
+                                PlayViewModel.Instance.TrackSignals[parent.Name].Add(stereoSample, instrumentStartIndex);
                             }
                             finally
                             {
@@ -243,6 +244,7 @@ namespace CMGWpf.PlayFunctions.DSP
                             double instrumentEndTime = source.StopTime;
                             PlayViewModel.Instance.TimeMidiVoices.Add(new TimeMidiVoice
                             {
+                                IsActive = true,
                                 Line = new TimeMidiLine
                                 {
                                     Start = new TimeMidiPoint { Time = time, Midi = note },
@@ -253,7 +255,8 @@ namespace CMGWpf.PlayFunctions.DSP
                                     SoundFontName = algorithmic.SoundFontFileName,
                                     PresetName = algorithmic.PresetName,
                                     VoiceName = "",
-                                }
+                                },
+                                TrackName = parent.Name
                             });
                             PlayViewModel.Instance.InstrumentSources.Add(source);
                         }
@@ -262,15 +265,6 @@ namespace CMGWpf.PlayFunctions.DSP
                     beats += 1;
                 }
             }
-
-            // add the generator name to the list of generator voices for scroll roll display
-            // ConcurrentBag is thread-safe, no lock needed
-            PlayViewModel.Instance.SoundFontPresetVoices.Add(new()
-            {
-                SoundFontName = algorithmic.SoundFontFileName,
-                PresetName = algorithmic.PresetName,
-                VoiceName = ""
-            });
         }
     }
 }

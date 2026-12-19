@@ -51,7 +51,11 @@
                     <Label Content="Snap Increment (sec): "/>
                     <xctk:DoubleUpDown Value="{Binding SnapIncrement, Mode=TwoWay}" Minimum="0.1" Maximum="1000" Increment="0.1" ToolTip="The number of seconds between snap points"/>
                 </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Analytics Interval (sec): "/>
+                    <xctk:DoubleUpDown Value="{Binding PlayAnalyticsWindow, Mode=TwoWay}" Minimum="0.1" Maximum="100" Increment="0.1" ToolTip="The duration of the analytics polyphony and volumes interval in seconds"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button x:Name="OK" Width="50" Content="OK" Command="{Binding EditPreferencesOkCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Margin="0"/>
                     <Button x:Name="Cancel" Width="50" Content="Cancel" Click="Cancel_Click" Margin="5,0,0,0"/>
                 </StackPanel>

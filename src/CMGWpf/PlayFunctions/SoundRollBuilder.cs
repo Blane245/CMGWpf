@@ -143,21 +143,22 @@ namespace CMGWpf.PlayFunctions
 
         public static double NoteToY(double note) => (MaxNote - note) * PixelsPerNote;
         public static double TimeToX(double seconds) => seconds * PixelsPerSecond;
-        public static ObservableCollection<VoiceColor> DefineVoicePalette(ConcurrentBag<SoundFontPresetVoice> voices)
+        public static ObservableCollection<VoiceColor> DefineVoicePalette(ConcurrentBag<TimeMidiVoice> voices)
         {
             // count the unique colors needed for this palette
             ObservableCollection<VoiceColor> voiceColors = [];
-            foreach (var voice in voices)
+            foreach (TimeMidiVoice voice in voices)
             {
-                VoiceColor? found = Array.Find(voiceColors.ToArray(), ((p) => p.SoundFontPresetVoice.SoundFontName == voice.SoundFontName && p.SoundFontPresetVoice.PresetName == voice.PresetName && p.SoundFontPresetVoice.VoiceName == voice.VoiceName));
+                if (voice == null) continue;
+                VoiceColor? found = Array.Find(voiceColors.ToArray(), ((p) => p.SoundFontPresetVoice.SoundFontName == voice.SoundFontPresetVoice.SoundFontName && p.SoundFontPresetVoice.PresetName ==  voice.SoundFontPresetVoice.PresetName && p.SoundFontPresetVoice.VoiceName == voice.SoundFontPresetVoice.VoiceName));
                 if (found != null) continue;
                 VoiceColor newOne = new()
                 {
                     SoundFontPresetVoice = new SoundFontPresetVoice
                     {
-                        SoundFontName = voice.SoundFontName,
-                        PresetName = voice.PresetName,
-                        VoiceName = voice.VoiceName
+                        SoundFontName = voice.SoundFontPresetVoice.SoundFontName,
+                        PresetName = voice.SoundFontPresetVoice.PresetName,
+                        VoiceName = voice.SoundFontPresetVoice.VoiceName
                     },
                     Color = Color.FromRgb(0, 0, 0)
                 };

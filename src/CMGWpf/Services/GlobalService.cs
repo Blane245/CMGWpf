@@ -96,6 +96,23 @@ namespace CMGWpf.Services
                 }
             }
         }
+        private double playAnalyticsWindow = double.Parse(Settings.Default.CMGAnalyticsWindow);
+        public double PlayAnalyticsWindow
+        {
+            get => playAnalyticsWindow;
+            set
+            {
+                if (value <= 0)
+                {
+                    _ = MessageBox.Show("Analytics Window Must Be Positive", "Analytics Window Error", MessageBoxButton.OK);
+                }
+                else
+                {
+                    playAnalyticsWindow = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         private RelayCommand<object>? _editPreferencesCommand;
         public RelayCommand<object> EditPreferencesCommand =>
             _editPreferencesCommand ??= new RelayCommand<object>(execute =>
@@ -124,10 +141,12 @@ namespace CMGWpf.Services
                     OldRecordFormat = Settings.Default.CMGRecordFormat,
                     OldSnapIncrement = double.Parse(Settings.Default.CMGSnapIncrement),
                     OldSoundFontFileLocation = Settings.Default.CMGSoundFontLocation,
+                    OldPlayAnalyticsWindow = double.Parse(Settings.Default.CMGAnalyticsWindow),
                     NewIsSnap = isSnap,
                     NewRecordFormat = RecordFormat,
                     NewSnapIncrement = SnapIncrement,
-                    NewSoundFontFileLocation = SoundFontFileLocation
+                    NewSoundFontFileLocation = SoundFontFileLocation,
+                    NewPlayAnalyticsWindow = PlayAnalyticsWindow,
                 }));
                 window.Close();
             });
@@ -210,6 +229,10 @@ namespace CMGWpf.Services
         public string PlayTitle
         {
             get { return $"CMG {Settings.Default.Version} Play/Sound Roll - ({FileName}){(IsDirty ? "*" : "")}"; }
+        }
+        public string AudioAnalyticsTitle
+        {
+            get { return $"CMG {Settings.Default.Version} Audio Analytics - ({FileName}){(IsDirty ? "*" : "")}"; }
         }
 
         private ObservableCollection<string> soundFontFileNames = SoundFontUtilities.List(Settings.Default.CMGSoundFontLocation);
