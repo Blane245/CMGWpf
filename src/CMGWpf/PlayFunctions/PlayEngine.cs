@@ -1,4 +1,5 @@
-﻿using CMGWpf.Model.Generators;
+﻿using CMGWpf.Model;
+using CMGWpf.Model.Generators;
 using CMGWpf.PlayFunctions.DSP;
 using CMGWpf.PlayFunctions.Utilities;
 using CMGWpf.Types;
@@ -65,8 +66,11 @@ namespace CMGWpf.PlayFunctions
             // initialize the play/record processing inputs and outputs and launch the generator conversion multi threading process.
             PlayViewModel.Instance.PlayGenerators = ready.Generators;
             PlayViewModel.Instance.FinalSignal = new AudioBufferWrapper(new double[(int)Math.Ceiling(ready.Duration) * SampleRate]);
+            foreach (TrackViewModel trackVm in TracksViewModel.Instance.Tracks)
+            {
+                PlayViewModel.Instance.TrackSignals[trackVm.Track.Name] = new AudioBufferWrapper(new double[(int)Math.Ceiling(ready.Duration) * SampleRate]);
+            }
             PlayViewModel.Instance.TimeMidiVoices = [];
-            PlayViewModel.Instance.SoundFontPresetVoices = [];
             PlayViewModel.Instance.InstrumentSources = [];
             PlayViewModel.Instance.CompletedGenerators = 0;
             Go(isPlay);
@@ -107,6 +111,7 @@ namespace CMGWpf.PlayFunctions
                 if (openResult == DialogResult.Cancel) return; // user cancelled
             }
 
+            PlayViewModel.Instance.TimeMidiVoices = [];
             List<Task> tasks = new List<Task>();
             CancellationTokenSource tokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = tokenSource.Token;
@@ -194,14 +199,26 @@ namespace CMGWpf.PlayFunctions
             // once all data is available perform play or report
             void PerformPlayReport()
             {
-                PlayViewModel.Instance.AudioBuffer = NormalizeBuffer(PlayViewModel.Instance.FinalSignal.Buffer);
-                //PlayViewModel.Instance.PlayDuration = PlayViewModel.Instance.AudioBuffer.Length / (SampleRate * 2);
                 if (isPlay)
                 {
+                    // assemble all of the track signals into the final signal applying the track volume to each
+                    PlayViewModel.Instance.FinalSignal = new AudioBufferWrapper([1]);
+                    foreach (string name in PlayViewModel.Instance.TrackSignals.Keys)
+                    {
+                        Track? track = FileViewModel.Instance.File.Tracks.FirstOrDefault(t => t.Name == name);
+                        if (track is Track currentTrack)
+                        {
+                            double volumeFactor = Sf2Units.VolumeDbToGain(currentTrack.Volume);
+                            double[] adjustTrackSignal = [.. PlayViewModel.Instance.TrackSignals[name].Buffer.Select(x => x * volumeFactor)];
+                            PlayViewModel.Instance.FinalSignal.Add(adjustTrackSignal, 0);
+                        }
+                    }
                     // convert the final signal from the generators from double to float and normalize
-                    // prepare the palette for the sound roll
-                    SoundRollBuilder.TimeMidiVoices = PlayViewModel.Instance.TimeMidiVoices;
-                    PlayViewModel.Instance.VoiceColors = SoundRollBuilder.DefineVoicePalette(PlayViewModel.Instance.SoundFontPresetVoices);
+                    PlayViewModel.Instance.AudioBuffer = NormalizeBuffer(PlayViewModel.Instance.FinalSignal.Buffer);
+
+                    // prepare the palette for the sound roll using only the voices from the tracks that are active
+                    SoundRollBuilder.TimeMidiVoices = [..PlayViewModel.Instance.TimeMidiVoices.Where(tmv => (tmv.IsActive))];
+                    PlayViewModel.Instance.VoiceColors = SoundRollBuilder.DefineVoicePalette(SoundRollBuilder.TimeMidiVoices);
                     // Initialize NAudio if we have audio data
                     if (PlayViewModel.Instance.AudioBuffer!.Length > 0)
                     {
@@ -224,17 +241,18 @@ namespace CMGWpf.PlayFunctions
                                 PlayViewModel.Instance.IsPlaying = false;
                             });
                         };
-                    }
-                    //PlayViewModel.Instance.CurrentPlayPosition = 0;
 
-                    playDialog!.ShowDialog();
+                        playDialog!.ShowDialog();
 
-                    // Clean up when dialog closes
-                    StopTimers();
-                    PlayViewModel.Instance.AudioOutput?.Stop();
-                    PlayViewModel.Instance.AudioOutput?.Dispose();
-                    PlayViewModel.Instance.AudioOutput = null;
-                    FileViewModel.Instance.StatusMessages = [new() { Text = $"Play complete for {FileViewModel.Instance.FileName}." }];
+                        // Clean up when dialog closes
+                        StopTimers();
+                        PlayViewModel.Instance.AudioOutput?.Stop();
+                        PlayViewModel.Instance.AudioOutput?.Dispose();
+                        PlayViewModel.Instance.AudioOutput = null;
+                        FileViewModel.Instance.StatusMessages = [new() { Text = $"Play complete for {FileViewModel.Instance.FileName}." }];
+                    } else
+                        FileViewModel.Instance.StatusMessages = [new() { Text = $"No audio signal created for {FileViewModel.Instance.FileName}." }];
+
                 }
                 else
                 {

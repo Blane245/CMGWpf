@@ -23,15 +23,15 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <Button x:Name="Delete" Grid.Row="0" Grid.Column="0" Command="{Binding DeleteCommand}">
-            <materialIcons:MaterialIcon Kind="Delete"/>
+        <Button x:Name="Delete" Grid.Row="0" Grid.Column="0" Command="{Binding DeleteCommand}" Width="20" Height="20">
+            <materialIcons:MaterialIcon Kind="Delete" Width="15" Height="15"/>
         </Button>
         <TextBlock Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Track.Name}" TextWrapping="Wrap"/>
-        <Button x:Name="Rename" Grid.Row="0" Grid.Column="2" Command="{Binding RenameCommand}">
+        <Button x:Name="Rename" Grid.Row="0" Grid.Column="2" Command="{Binding RenameCommand}" Width="20" Height="20">
             <materialIcons:MaterialIcon Kind="Rename"/>
         </Button>
-        <Button x:Name="Solo" Grid.Row="1" Grid.Column="0" Command="{Binding SoloCommand}">
-            <materialIcons:MaterialIcon x:Name="SoloIcon">
+        <Button x:Name="Solo" Grid.Row="1" Grid.Column="0" Command="{Binding SoloCommand}" Width="20" Height="20">
+            <materialIcons:MaterialIcon x:Name="SoloIcon" Width="15" Height="15">
                 <materialIcons:MaterialIcon.Style>
                     <Style TargetType="materialIcons:MaterialIcon">
                         <Style.Triggers>
@@ -57,8 +57,8 @@
                 <MenuItem Header="Chord Sequencer" Command="{Binding AddChordSequencerCommand}"/>
             </MenuItem>
         </Menu>
-        <Button x:Name="Mute" Grid.Row="1" Grid.Column="2" Command="{Binding MuteCommand}">
-            <materialIcons:MaterialIcon x:Name="MuteIcon">
+        <Button x:Name="Mute" Grid.Row="1" Grid.Column="2" Command="{Binding MuteCommand}" Width="20" Height="20">
+            <materialIcons:MaterialIcon x:Name="MuteIcon" Width="15" Height="15">
                 <materialIcons:MaterialIcon.Style>
                     <Style TargetType="materialIcons:MaterialIcon">
                         <Style.Triggers>
@@ -73,8 +73,8 @@
                 </materialIcons:MaterialIcon.Style>
             </materialIcons:MaterialIcon>
         </Button>
-        <Button x:Name="ModeUp" Grid.Row="2" Grid.Column="0" Command="{Binding MoveUpCommand}">
-            <materialIcons:MaterialIcon Kind="ArrowUp"/>
+        <Button x:Name="ModeUp" Grid.Row="2" Grid.Column="0" Command="{Binding MoveUpCommand}" Width="20" Height="20">
+            <materialIcons:MaterialIcon Kind="ArrowUp" Width="15" Height="15"/>
         </Button>
         <Menu
             Grid.Row="2" Grid.Column="1"
@@ -87,8 +87,8 @@
                 <MenuItem Header="Volume" Command="{Binding VolumeCommand}"/>
             </MenuItem>
         </Menu>
-        <Button x:Name="ModeDown" Grid.Row="2" Grid.Column="2" Command="{Binding MoveDownCommand}">
-            <materialIcons:MaterialIcon Kind="ArrowDown"/>
+        <Button x:Name="ModeDown" Grid.Row="2" Grid.Column="2" Command="{Binding MoveDownCommand}" Width="20" Height="20">
+            <materialIcons:MaterialIcon Kind="ArrowDown" Width="15" Height="15"/>
         </Button>
     </Grid>
 </UserControl>

@@ -138,8 +138,8 @@ namespace CMGWpf.View
         }
         public void InitializeNewTimes(double start, double stop)
         {
-            newStartTime = start;
-            newStopTime = stop;
+            NewStartTime = start;
+            NewStopTime = stop;
         }
         private double newStartTime = 0;
         public double NewStartTime

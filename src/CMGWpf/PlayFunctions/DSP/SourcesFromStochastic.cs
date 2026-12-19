@@ -7,6 +7,7 @@ using CMGWpf.Types;
 using CMGWpf.Utilities;
 using CMGWpf.View;
 using System.Collections.ObjectModel;
+using System.Windows.Forms.Design;
 using static CMGWpf.Model.Generators.StochasticTypes;
 using static CMGWpf.Types.PlayTypes;
 
@@ -71,12 +72,12 @@ namespace CMGWpf.PlayFunctions.DSP
                 // add the voice's soundfont and preset to the global presets list 
                 DebugLog.Write($"SourcesFromStochastic: Adding preset {voice.PresetName} from soundfont {voice.SoundFontFileName} to global presets list for voice {voice.Name}...");
                 // ConcurrentBag is thread-safe, no lock needed
-                PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
-                {
-                    SoundFontName = voice.SoundFontFileName,
-                    PresetName = voice.PresetName,
-                    VoiceName = voice.Name
-                });
+                //PlayViewModel.Instance.SoundFontPresetVoices.Add(new SoundFontPresetVoice()
+                //{
+                //    SoundFontName = voice.SoundFontFileName,
+                //    PresetName = voice.PresetName,
+                //    VoiceName = voice.Name
+                //});
 
                 // create a stereo buffer to hold the voice's signal
                 double[] voiceBuffer = new double[voiceCount * 2];
@@ -133,7 +134,9 @@ namespace CMGWpf.PlayFunctions.DSP
             {
                 Monitor.Enter(PlayViewModel.Instance.PlayResultsLock, ref lockTaken);
                 // now move the composition to the stereo buffer at the start time of the composition
-                PlayViewModel.Instance.FinalSignal.Add(compositionBuffer, (int)(generatorStartTime * sampleRate * 2));
+                if (!PlayViewModel.Instance.TrackSignals.ContainsKey(generator.Parent.Name))
+                    PlayViewModel.Instance.TrackSignals.Add(generator.Parent.Name, new AudioBufferWrapper(new double[0]));
+                PlayViewModel.Instance.TrackSignals[generator.Parent.Name].Add(compositionBuffer, (int)(generatorStartTime * sampleRate * 2));
             }
             finally
             {
@@ -267,6 +270,7 @@ namespace CMGWpf.PlayFunctions.DSP
                     PlayViewModel.Instance.InstrumentSources.Add(source);
                     PlayViewModel.Instance.TimeMidiVoices.Add(new TimeMidiVoice()
                     {
+                        IsActive = true,
                         Line = new TimeMidiLine
                         {
                             Start = new TimeMidiPoint { Time = source.StartTime, Midi = (int)pitch1 },
@@ -277,7 +281,8 @@ namespace CMGWpf.PlayFunctions.DSP
                             SoundFontName = voice.SoundFontFileName,
                             PresetName = voice.PresetName,
                             VoiceName = voice.Name
-                        }
+                        },
+                        TrackName = generator.Parent.Name
                     });
                     // calculate the start index for the instrument sample in the cloud sample based on the current element start time (t1) and the cloud start time (time)
                     int instrumentStartIndex = (int)(t1 * SampleRate);

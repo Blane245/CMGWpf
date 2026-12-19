@@ -16,17 +16,21 @@
 //          
 //------------------------------------------------------------------------------
 
-namespace CMGWpf.Properties {
-    
-    
+namespace CMGWpf.Properties
+{
+
+
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.12.0.0")]
-    public sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
-        
+    public sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase
+    {
+
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
-        
-        public static Settings Default {
-            get {
+
+        public static Settings Default
+        {
+            get
+            {
                 return defaultInstance;
             }
         }
@@ -44,7 +48,7 @@ namespace CMGWpf.Properties {
 
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("5.0.4")]
+        [global::System.Configuration.DefaultSettingValueAttribute("5.1.0")]
         public string Version
         {
             get
@@ -108,6 +112,20 @@ namespace CMGWpf.Properties {
             set
             {
                 this["CMGSnapIncrement"] = value;
+            }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public string CMGAnalyticsWindow
+        {
+            get
+            {
+                return ((string)(this["CMGAnalyticsWindow"]));
+            }
+            set
+            {
+                this["CMGAnalyticsWindow"] = value;
             }
         }
 

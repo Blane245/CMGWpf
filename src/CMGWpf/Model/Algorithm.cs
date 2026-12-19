@@ -546,8 +546,7 @@ namespace CMGWpf.Model
             ObservableCollection<Message> errors = [];
             if (Lo > Hi) errors.Add(new Message() { Text = "Wiener Lo must be less than or equal to Hi.", Error = true });
             if (Initial < Lo || Initial > Hi) errors.Add(new Message() { Text = "Wiener Initial must be between Lo and Hi.", Error = true });
-            if (Trend < 0) errors.Add(new Message() { Text = "Wiener Trend must be nonnegative.", Error = true });
-            if (Dispersion < 0) errors.Add(new Message() { Text = "Wiener Dispersion must be nonnegative.", Error = true });
+           if (Dispersion < 0) errors.Add(new Message() { Text = "Wiener Dispersion must be nonnegative.", Error = true });
             return errors;
         }
 
@@ -651,7 +650,7 @@ namespace CMGWpf.Model
         public override void AppendXML(XmlDocument doc, XmlElement elem)
         {
             elem.SetAttribute("seed", Seed);
-            elem.SetAttribute("InitialValue", Initial.ToString(CultureInfo.InvariantCulture));
+            elem.SetAttribute("initialValue", Initial.ToString(CultureInfo.InvariantCulture));
             elem.SetAttribute("alpha", Alpha.ToString(CultureInfo.InvariantCulture));
             elem.SetAttribute("sigma", Sigma.ToString(CultureInfo.InvariantCulture));
             elem.SetAttribute("lo", Lo.ToString(CultureInfo.InvariantCulture));
@@ -661,7 +660,7 @@ namespace CMGWpf.Model
         {
             Seed = XMLFunctions.GetAttributeString(elem, "seed", string.Empty);
             Random = MathUtilities.StartFastRandom(Seed);
-            Initial = XMLFunctions.GetAttributeDouble(elem, "InitialValue", 0);
+            Initial = XMLFunctions.GetAttributeDouble(elem, "initialValue", 0);
             Alpha = XMLFunctions.GetAttributeDouble(elem, "alpha", 0);
             Sigma = XMLFunctions.GetAttributeDouble(elem, "sigma", 0);
             Lo = XMLFunctions.GetAttributeDouble(elem, "lo", 0);

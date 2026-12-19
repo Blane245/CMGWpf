@@ -45,8 +45,10 @@ namespace CMGWpf.Types
         }
         public class TimeMidiVoice
         {
+            public bool IsActive = true;
             public TimeMidiLine Line { get; set; } = new TimeMidiLine();
             public SoundFontPresetVoice SoundFontPresetVoice { get; set; } = new SoundFontPresetVoice();
+            public string TrackName { get; set; } = "";
         }
         /// <summary>
         /// Contains the instrument name, its sample header, and the merged SoundFont generators that apply to the instrument

@@ -33,5 +33,8 @@
 	Added duplicate option to chord sequence editor
 	Changed voice legend to use soundfont/preset
 	Chord sequencer generator highlighting poor. Changed HSL mapping when selected.
-# Version 5.0.4
+# Version 5.1.0
 	Added undo/redo to all CMG file editing dialogs
+	Added audio analytics capability
+	Adjusted button sizes
+	Fixed some XML loading errors

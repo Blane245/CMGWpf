@@ -33,10 +33,12 @@ namespace CMGWpf.UndoRedo
         public string OldRecordFormat { get; set; } = "";
         public double OldSnapIncrement { get; set; } = 0;
         public string OldSoundFontFileLocation { get; set; } = "";
+        public double OldPlayAnalyticsWindow { get; set; } = 1;
         public bool NewIsSnap { get; set; } = false;
         public string NewRecordFormat { get; set; } = "";
         public double NewSnapIncrement { get; set; } = 0;
         public string NewSoundFontFileLocation { get; set; } = "";
+        public double NewPlayAnalyticsWindow { get; set; } = 1;
 
     }
     public class  DeleteTrackMemento:Memento 

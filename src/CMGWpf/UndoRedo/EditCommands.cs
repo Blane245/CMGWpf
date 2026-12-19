@@ -2,8 +2,6 @@
 using CMGWpf.Services;
 using CMGWpf.Utilities;
 using CMGWpf.View;
-using FFMpegCore;
-using System.Security.Cryptography;
 
 namespace CMGWpf.UndoRedo
 {
@@ -78,6 +76,7 @@ namespace CMGWpf.UndoRedo
                 Settings.Default.CMGRecordFormat = memento.NewRecordFormat;
                 Settings.Default.CMGSnapIncrement = memento.NewSnapIncrement.ToString();
                 Settings.Default.CMGSoundFontLocation = memento.NewSoundFontFileLocation;
+                Settings.Default.CMGAnalyticsWindow = memento.NewPlayAnalyticsWindow.ToString();
                 vm.StatusMessages = [new Types.Message { Text = $"Preferences Updated.", Error = false }];
             }
         }
@@ -90,10 +89,12 @@ namespace CMGWpf.UndoRedo
                 GlobalService.Instance.RecordFormat = memento.OldRecordFormat;
                 GlobalService.Instance.SnapIncrement = memento.OldSnapIncrement;
                 GlobalService.Instance.SoundFontFileLocation = memento.OldSoundFontFileLocation;
+                GlobalService.Instance.PlayAnalyticsWindow = memento.OldPlayAnalyticsWindow;
                 Settings.Default.CMGIsSnap = memento.OldIsSnap ? "true" : "false";
                 Settings.Default.CMGRecordFormat = memento.OldRecordFormat;
                 Settings.Default.CMGSnapIncrement = memento.OldSnapIncrement.ToString();
                 Settings.Default.CMGSoundFontLocation = memento.OldSoundFontFileLocation;
+                Settings.Default.CMGAnalyticsWindow = memento.OldPlayAnalyticsWindow.ToString();
             }
         }
         public override void Redo()

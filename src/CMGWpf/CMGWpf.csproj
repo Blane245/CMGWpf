@@ -74,6 +74,9 @@
     <Compile Update="Dialogs\Tools\TagNotesequencesList.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Dialogs\TrackAnalyticsVolume.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Dialogs\Tools\VoiceEnsemblesList.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -102,6 +105,10 @@
 
   <ItemGroup>
     <None Update="..\..\docs\.editorconfig" Link=".editorconfig" />
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 
 </Project>
